@@ -106,7 +106,7 @@ h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0}
     <h2>How to read this</h2>
     <dl>
       <div><dt>Col O</dt><dd>Total drive-thru time per car, from pulling into the lane to leaving the window, pull-forwards included. Lower is better.</dd></div>
-      <div><dt>Days</dt><dd>Days you were credited as the manager on shift, meaning you covered at least half of a daypart, shown week by week. You need 4 days every week to place.</dd></div>
+<div><dt>Dayparts</dt><dd>Dayparts you were credited as the manager on shift (covering at least half of it), shown week by week. Lunch, Afternoon, Dinner and Late count; Open and Late Night don't. You need 8 every week to place, or 6 in a holiday week with a closed day.</dd></div>
       <div><dt>Cars</dt><dd>Drive-thru cars served on your credited dayparts. Busy shifts count more than slow ones, so a strong dinner rush moves your number more than a slow open.</dd></div>
       <div><dt>Prize</dt><dd>Prize place among non-GM managers. GMs keep their overall place on the board but can't win the prize.</dd></div>
       <div><dt>Move</dt><dd>Places gained (▲) or lost (▼) since Week 1, compared with managers still in the contest. "New" means newly qualified this week.</dd></div>
@@ -124,8 +124,8 @@ h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0}
     <h2>Contest rules</h2>
     <div class="rules">
       <div class="rule"><b>Raw time wins</b>Everyone is ranked on fastest Col O across all 5 stores, not against their store's goal.</div>
-      <div class="rule"><b>4-day minimum</b>A manager needs at least 4 days credited in every week to hold a place. Short weeks show as not qualified.</div>
-      <div class="rule"><b>Car-weighted average</b>The 4-week time is weighted by cars served, so a busy week counts more than a light one.</div>
+<div class="rule"><b>8-daypart minimum</b>A manager needs at least 8 credited dayparts every week (6 in a holiday week) to hold a place. Short weeks show as not qualified; vacation weeks can be excused.</div>
+      <div class="rule"><b>Car-weighted average</b>The period time is weighted by cars served, so a busy week counts more than a light one.</div>
       <div class="rule"><b>GMs</b>General managers stay on the board with their overall place, but the prize goes to the fastest non-GM managers. The fastest GM gets a callout.</div>
       <div class="rule"><b>Roster</b>District manager, managers in training and new hires not yet running shifts are left off. Managers who cover other stores are combined into one entry.</div>
     </div>
@@ -156,11 +156,11 @@ function render(){
   document.getElementById("podium").innerHTML = prizeRows.slice(0,3).map((r,i) => `
     <div class="pod p${i+1}"><div class="place">${isMgr ? "Prize · " : ""}${placeTxt[i]}</div>
       <div class="name">${r.name}</div><div class="time">${fmt(r.time)}</div>
-      <div class="meta">${board==="mgr" ? r.store + " · " + (multi ? daysTxt(r) + " days by week" : r.days + " days") : r.cars.toLocaleString() + " cars"}</div></div>`).join("");
+      <div class="meta">${board==="mgr" ? r.store + " · " + (multi ? daysTxt(r) + " dayparts by week" : r.days + " dayparts") : r.cars.toLocaleString() + " cars"}</div></div>`).join("");
   const wkHead = multi ? WEEKS.map((w,i)=>`<th class="r">Wk ${i+1}</th>`).join("") : "";
   const colO = multi ? WEEKS.length + "-Wk Col O" : "Col O";
   document.getElementById("thead").innerHTML = board === "mgr"
-    ? `<tr><th>Place</th><th class="r">Prize</th>${multi?"<th>Move</th>":""}<th>Manager</th><th>Store</th>${wkHead}<th class="r">Days</th><th class="r">Cars</th><th class="r">${colO}</th><th class="r">Behind 1st</th><th class="r">Behind next</th></tr>`
+    ? `<tr><th>Place</th><th class="r">Prize</th>${multi?"<th>Move</th>":""}<th>Manager</th><th>Store</th>${wkHead}<th class="r">Dayparts</th><th class="r">Cars</th><th class="r">${colO}</th><th class="r">Behind 1st</th><th class="r">Behind next</th></tr>`
     : `<tr><th>Place</th><th>Store</th>${wkHead}<th class="r">Cars</th><th class="r">${colO}</th></tr>`;
   let place = 0; const lead = ranked[0] ? Math.round(ranked[0].time) : 0;
   const gap = x => x <= 0 ? "—" : "+" + fmt(x);
