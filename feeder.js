@@ -214,9 +214,11 @@ function saveConfig() {
   const onDisk = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
   onDisk.goalSeconds = cfg.goalSeconds;
   if (cfg.adminPassword) onDisk.adminPassword = cfg.adminPassword;
+  if (cfg.groupmeSecret) onDisk.groupmeSecret = cfg.groupmeSecret;
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(onDisk, null, 2));
 }
 if (!cfg.adminPassword) { cfg.adminPassword = "zax-" + crypto.randomBytes(3).toString("hex"); saveConfig(); }
+if (!cfg.groupmeSecret) { cfg.groupmeSecret = crypto.randomBytes(12).toString("hex"); saveConfig(); }
 
 const ITEM_FIELDS = ["type", "name", "title", "body", "color", "duration", "active", "stores", "file", "mime", "url", "zoom"];
 function cleanItem(src, base = {}) {
@@ -236,6 +238,13 @@ const reviews = require("./reviews")({ DATA_DIR, cfg, log });
 
 // ---------- SC Celebration Cup data (downloaded each morning from the OneDrive share link) ----------
 const celebrations = require("./celebrations")({ DATA_DIR, log });
+
+// ---------- GroupMe team chat ticker (listen-only bot posts each message to a secret URL) ----------
+const teamChat = require("./groupme")({ DATA_DIR, log });
+function sameSecret(given) {
+  const a = Buffer.from(String(given || "")), b = Buffer.from(String(cfg.groupmeSecret));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 // ---------- web server ----------
 function payload() {
@@ -292,6 +301,14 @@ async function api(req, res, url) {
   }
   if (p === "/api/reviews" && m === "GET") return sendJson(res, 200, reviews.publicView(url.searchParams.get("store")));
   if (p === "/api/celebrations" && m === "GET") return sendJson(res, 200, celebrations.apiView());
+  if (p === "/api/chat" && m === "GET") return sendJson(res, 200, teamChat.publicView());
+  const gm = /^\/api\/groupme\/([a-f0-9]+)$/.exec(p);
+  if (gm && m === "POST") { // GroupMe bot callback
+    if (!sameSecret(gm[1])) return sendJson(res, 404, { error: "Not found" });
+    let body = {}; try { body = JSON.parse((await readBody(req, 1e5)).toString() || "{}"); } catch {}
+    teamChat.receive(body);
+    return sendJson(res, 200, { ok: true });
+  }
   if (p === "/api/info" && m === "GET") {
     return sendJson(res, 200, { port: cfg.port, lan: cfg.publicUrl ? [] : lanAddresses(), publicUrl: cfg.publicUrl || null, tokenExpires: expires ? expires.toISOString() : null });
   }
@@ -309,6 +326,12 @@ async function api(req, res, url) {
     try { const count = celebrations.upload(body); return sendJson(res, 200, { ok: true, count, ...celebrations.adminView() }); }
     catch (e) { return sendJson(res, 400, { error: e.message }); }
   }
+  if (p === "/api/chat/admin" && m === "GET") return sendJson(res, 200, { ...teamChat.adminView(), callbackPath: "/api/groupme/" + cfg.groupmeSecret });
+  if (p === "/api/chat/hide" && m === "POST") {
+    const body = JSON.parse((await readBody(req, 1e4)).toString() || "{}");
+    return sendJson(res, 200, teamChat.setHidden(String(body.id || ""), body.hidden !== false));
+  }
+  if (p === "/api/chat/clear" && m === "POST") return sendJson(res, 200, teamChat.clear());
   if (p === "/api/celebrations/admin" && m === "GET") return sendJson(res, 200, celebrations.adminView());
   if (p === "/api/celebrations/source" && m === "POST") {
     const body = JSON.parse((await readBody(req, 1e5)).toString() || "{}");
