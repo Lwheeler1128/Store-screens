@@ -301,7 +301,7 @@ async function api(req, res, url) {
   }
   if (p === "/api/reviews" && m === "GET") return sendJson(res, 200, reviews.publicView(url.searchParams.get("store")));
   if (p === "/api/celebrations" && m === "GET") return sendJson(res, 200, celebrations.apiView());
-  if (p === "/api/chat" && m === "GET") return sendJson(res, 200, teamChat.publicView());
+  if (p === "/api/chat" && m === "GET") return sendJson(res, 200, teamChat.publicView(url.searchParams.get("n")));
   const gm = /^\/api\/groupme\/([a-f0-9]+)$/.exec(p);
   if (gm && m === "POST") { // GroupMe bot callback
     if (!sameSecret(gm[1])) return sendJson(res, 404, { error: "Not found" });
@@ -332,6 +332,14 @@ async function api(req, res, url) {
     return sendJson(res, 200, teamChat.setHidden(String(body.id || ""), body.hidden !== false));
   }
   if (p === "/api/chat/clear" && m === "POST") return sendJson(res, 200, teamChat.clear());
+  if (p === "/api/chat/act" && m === "POST") {
+    const body = JSON.parse((await readBody(req, 1e4)).toString() || "{}");
+    return sendJson(res, 200, teamChat.act(String(body.id || ""), String(body.action || "")));
+  }
+  if (p === "/api/chat/settings" && m === "POST") {
+    const body = JSON.parse((await readBody(req, 1e4)).toString() || "{}");
+    return sendJson(res, 200, teamChat.setSettings(body));
+  }
   if (p === "/api/celebrations/admin" && m === "GET") return sendJson(res, 200, celebrations.adminView());
   if (p === "/api/celebrations/source" && m === "POST") {
     const body = JSON.parse((await readBody(req, 1e5)).toString() || "{}");
