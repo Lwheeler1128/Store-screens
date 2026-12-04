@@ -115,6 +115,17 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px sol
   @keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
   .btn.primary:active{transform:scale(.95)}
 }
+/* TV mode (?tv=1): just this month's birthday cards, big and readable from across the lobby */
+body.tv .months,body.tv .storepick,body.tv .shout,body.tv footer,body.tv .hero p,body.tv .status{display:none}
+body.tv .hero{padding:18px 0 20px}
+body.tv .hero h1{font-size:64px}
+body.tv .wrap{padding-block:18px 18px;gap:16px;max-width:1700px}
+body.tv .inner{max-width:1700px}
+body.tv .stores{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+body.tv .name{font-size:22px}
+body.tv .date b{font-size:28px}
+body.tv .bdays li{grid-template-columns:64px 1fr auto}
+body.tv .store-head h3{font-size:30px}
 </style>
 </head>
 <body>
@@ -152,7 +163,9 @@ const SHORT=MONTHS.map(m=>m.slice(0,3));
 const etNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{m:+p.month,d:+p.day}};
 let today=etNow(), month=today.m, people=[], loaded=false;
 // ?store=Shelby%20Ray opens the board on one store (handy for each store's own link)
-let onlyStore=new URLSearchParams(location.search).get("store")||"";
+const QS=new URLSearchParams(location.search);
+let onlyStore=QS.get("store")||"";
+if(QS.get("tv")==="1")document.body.classList.add("tv");
 
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,v)}for(const c of kids)if(c!=null)e.append(c);return e};
@@ -218,6 +231,7 @@ function renderBoard(){
   const isThisMonth=month===today.m;
   sts.forEach((s,si)=>{
     const list=inMonth.filter(p=>p.store===s);
+    if(document.body.classList.contains("tv")&&!list.length&&!onlyStore)return;
     const card=el("article",{class:"store","data-i":String(stores().indexOf(s)%6),style:"--d:"+si});
     const pen=el("div",{class:"pennants","aria-hidden":"true"});for(let k=0;k<14;k++)pen.append(el("i",{style:"--i:"+k}));
     card.append(el("div",{class:"store-top"},pen,el("div",{class:"store-head"},el("h3",{text:s}),el("span",{class:"count",text:list.length+(list.length===1?" birthday":" birthdays")}))));
