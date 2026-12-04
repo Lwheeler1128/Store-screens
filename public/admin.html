@@ -240,6 +240,14 @@ code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;background:va
       <p class="muted" id="ceNote" style="margin:-4px 0 0"></p>
       <div class="row"><label class="btn" style="cursor:pointer">Upload celebrations.json by hand<input type="file" id="ceFile" accept=".json,application/json" hidden></label><span class="muted">Only needed if the link stops working.</span></div>
     </div>
+    <div class="panel" style="grid-column:1/-1">
+      <div class="row"><h2>Team chat ticker</h2><span class="sp"></span><span class="pill" id="gmStatus"></span></div>
+      <p class="sub">The last 4 messages from your GroupMe team chat scroll along the bottom of the Showdown board. A listen-only GroupMe bot sends each new message here; it never posts in the chat.</p>
+      <p class="muted" style="margin:0">One-time setup: sign in at <b>dev.groupme.com</b> → <b>Bots</b> → <b>Create Bot</b>. Pick your team chat, name it (e.g. "Showdown Board"), paste this into <b>Callback URL</b>, and submit. Leave the other fields blank.</p>
+      <div class="row" style="align-items:center"><code id="gmUrl" style="flex:1;min-width:240px;word-break:break-all">loading…</code><button class="btn" id="gmCopy">Copy</button></div>
+      <div class="tw"><table id="gmTable"></table></div>
+      <div class="row"><button class="btn" id="gmClear">Clear the ticker</button><span class="muted">Hides everything on the board now. New messages show up as they come in.</span></div>
+    </div>
     <div class="panel">
       <h2>Stores and Berry access</h2>
       <p class="sub">Stores, Berry codes and the Berry access key live in config.json. Edit it in Notepad, then restart START.</p>
@@ -490,12 +498,26 @@ function renderPills(){
   renderSettings();
 }
 
+
+/* ---------- team chat ticker ---------- */
+let GM=null;
+async function loadChat(){try{GM=await call("GET","/api/chat/admin");renderChat()}catch(e){}}
+function renderChat(){
+  if(!GM)return;
+  $("#gmUrl").textContent=location.origin+GM.callbackPath;
+  const vis=GM.messages.filter(m=>!m.hidden).length;
+  $("#gmStatus").innerHTML=GM.lastAt?`<span class="dot good"></span>Last message ${new Date(GM.lastAt).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}`:`<span class="dot warn"></span>Waiting for the first message`;
+  $("#gmTable").innerHTML=GM.messages.length?`<thead><tr><th>From</th><th>Message</th><th>When</th><th></th></tr></thead><tbody>${GM.messages.slice(0,12).map(m=>`<tr style="${m.hidden?"opacity:.45":""}"><td><b>${esc(m.name)}</b></td><td>${esc(m.text||"")}${m.image?` <a href="${esc(m.image)}" target="_blank" rel="noopener">photo</a>`:""}</td><td class="muted">${esc(new Date(m.at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</td><td><button class="btn" data-gmid="${esc(m.id)}" data-hide="${m.hidden?0:1}">${m.hidden?"Show":"Hide"}</button></td></tr>`).join("")}</tbody>`:"";
+}
+$("#gmCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#gmUrl").textContent);toast("Callback URL copied")}catch(e){toast("Select the address and copy it")}});
+$("#gmClear").addEventListener("click",async()=>{try{GM={...GM,...await call("POST","/api/chat/clear")};renderChat();toast("Ticker cleared")}catch(e){if(e.message!=="auth")toast(e.message)}});
+$("#gmTable").addEventListener("click",async e=>{const b=e.target.closest("[data-gmid]");if(!b)return;try{GM={...GM,...await call("POST","/api/chat/hide",{id:b.dataset.gmid,hidden:b.dataset.hide==="1"})};renderChat()}catch(err){if(err.message!=="auth")toast(err.message)}});
 /* ---------- start ---------- */
 async function start(){
   $("#login").hidden=true;$("#app").hidden=false;
   $("#shareUrl").value=store.get("ss_share")||"";
   try{S.info=await (await fetch("/api/info")).json()}catch(e){}
-  await load();loadLive();loadReviews();loadCelebrations();
+  await load();loadLive();loadReviews();loadCelebrations();loadChat();setInterval(loadChat,60000);
   $("#pv").src="/tv?store=all";
   const t=store.get("ss_tab");if(t&&["playlist","add","screens","settings"].includes(t))tab(t);
   setInterval(loadLive,15000);

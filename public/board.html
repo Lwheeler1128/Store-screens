@@ -447,5 +447,55 @@ setInterval(async()=>{try{const s=await sig();if(!s)return;if(base===null)base=s
   fetch("/api/live", { cache: "no-store" }).then(r => r.json()).then(d => render(d)).catch(() => {});
 })();
 </script>
+<script>
+// Team chat ticker: the last 4 messages from the GroupMe team chat scroll along the bottom of the board.
+// The color legend shows again whenever there are no chat messages.
+(() => {
+  const css = document.createElement("style");
+  css.textContent = `
+  .chat{display:none;flex:1;min-width:0;align-items:center;gap:1cqw;background:rgba(255,255,255,.05);border:.12cqw solid rgba(127,227,220,.35);border-radius:.8cqw;padding:.2cqw .5cqw .2cqw 0;overflow:hidden}
+  .foot.has-chat .chat{display:flex}
+  .foot.has-chat > span:not(.sp):not(#src){display:none}
+  .foot.has-chat .sp{display:none}
+  .chat .lab{flex:none;display:flex;align-items:center;gap:.5cqw;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.2cqw;letter-spacing:.08em;color:#0B2229;background:#7FE3DC;padding:.15cqw .8cqw;border-radius:0 .6cqw .6cqw 0;white-space:nowrap}
+  .chat .win{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+  .chat .track{display:inline-flex;white-space:nowrap;will-change:transform;animation:chatScroll var(--dur,40s) linear infinite}
+  .chat .set{display:inline-flex;align-items:center}
+  .chat .it{display:inline-flex;align-items:center;gap:.6cqw;font-size:1.35cqw;color:#F2F5FA;font-weight:500;padding-right:1.6cqw}
+  .chat .it b{font-family:"Barlow Condensed",sans-serif;font-weight:800;color:#F6B221;font-size:1.45cqw}
+  .chat .it img{height:1.8cqw;width:auto;max-width:5cqw;border-radius:.3cqw;object-fit:cover}
+  .chat .it .ago{font-size:1.05cqw;color:#8FB0B8;font-weight:600}
+  .chat .dot{color:#7FE3DC;padding-right:1.6cqw;font-size:1.1cqw}
+  @keyframes chatScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.chat .track{animation:none}}
+  `;
+  document.head.appendChild(css);
+  const foot = document.querySelector(".foot"); if (!foot) return;
+  const box = document.createElement("div"); box.className = "chat";
+  box.innerHTML = `<span class="lab">💬 TEAM CHAT</span><div class="win"><div class="track"></div></div>`;
+  foot.insertBefore(box, foot.firstChild);
+  const track = box.querySelector(".track");
+  const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function ago(iso) {
+    const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (!(m >= 0)) return ""; if (m < 1) return "just now"; if (m < 60) return m + "m ago";
+    const h = Math.round(m / 60); if (h < 24) return h + "h ago";
+    return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" });
+  }
+  let sig = "";
+  function draw(list) {
+    const s = JSON.stringify(list) + "|" + list.map(m => ago(m.at)).join(",");
+    if (s === sig) return; sig = s;
+    foot.classList.toggle("has-chat", list.length > 0);
+    if (!list.length) { track.innerHTML = ""; return; }
+    const one = list.map(m => `<span class="it"><b>${e(m.name)}</b>${m.text ? `<span>${e(m.text)}</span>` : ""}${m.image ? `<img src="${e(m.image)}" alt="" referrerpolicy="no-referrer">${m.text ? "" : "<span>sent a photo</span>"}` : ""}<span class="ago">${e(ago(m.at))}</span></span><span class="dot">●</span>`).join("");
+    track.innerHTML = `<span class="set">${one}</span><span class="set">${one}</span>`;
+    requestAnimationFrame(() => { const w = track.scrollWidth / 2; track.style.setProperty("--dur", Math.max(20, Math.round(w / (box.clientWidth / 12))) + "s"); });
+  }
+  let last = [];
+  const load = () => fetch("/api/chat", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.messages)) { last = d.messages; draw(last); } }).catch(() => {});
+  load(); setInterval(load, 15000); setInterval(() => draw(last), 60000);
+})();
+</script>
 </body>
 </html>
