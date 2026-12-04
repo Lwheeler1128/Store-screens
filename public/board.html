@@ -448,33 +448,35 @@ setInterval(async()=>{try{const s=await sig();if(!s)return;if(base===null)base=s
 })();
 </script>
 <script>
-// Team chat ticker: the last 4 messages from the GroupMe team chat scroll along the bottom of the board.
-// The color legend shows again whenever there are no chat messages.
+// Team chat panel: the newest messages from the GroupMe team chat, stacked in a column on the left of the board.
+// Newest on top; the store list slides right into the space the store-name column wasn't using.
 (() => {
+  const SHOW = 10;
   const css = document.createElement("style");
   css.textContent = `
-  .chat{display:none;flex:1;min-width:0;align-items:center;gap:1cqw;background:rgba(255,255,255,.05);border:.12cqw solid rgba(127,227,220,.35);border-radius:.8cqw;padding:.2cqw .5cqw .2cqw 0;overflow:hidden}
-  .foot.has-chat .chat{display:flex}
-  .foot.has-chat > span:not(.sp):not(#src){display:none}
-  .foot.has-chat .sp{display:none}
-  .chat .lab{flex:none;display:flex;align-items:center;gap:.5cqw;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.2cqw;letter-spacing:.08em;color:#0B2229;background:#7FE3DC;padding:.15cqw .8cqw;border-radius:0 .6cqw .6cqw 0;white-space:nowrap}
-  .chat .win{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-  .chat .track{display:inline-flex;white-space:nowrap;will-change:transform;animation:chatScroll var(--dur,40s) linear infinite}
-  .chat .set{display:inline-flex;align-items:center}
-  .chat .it{display:inline-flex;align-items:center;gap:.6cqw;font-size:1.35cqw;color:#F2F5FA;font-weight:500;padding-right:1.6cqw}
-  .chat .it b{font-family:"Barlow Condensed",sans-serif;font-weight:800;color:#F6B221;font-size:1.45cqw}
-  .chat .it img{height:1.8cqw;width:auto;max-width:5cqw;border-radius:.3cqw;object-fit:cover}
-  .chat .it .ago{font-size:1.05cqw;color:#8FB0B8;font-weight:600}
-  .chat .dot{color:#7FE3DC;padding-right:1.6cqw;font-size:1.1cqw}
-  @keyframes chatScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  @media (prefers-reduced-motion:reduce){.chat .track{animation:none}}
+  .chatcol{width:15.5cqw;flex:none;display:flex;flex-direction:column;gap:.7cqw;min-height:0}
+  .chatcol .dph small{display:flex;align-items:center;gap:.4cqw}
+  .chatcol .dph small i{display:inline-block;width:.7cqw;height:.7cqw;border-radius:50%;background:#7FE3DC;animation:pulse 1.6s infinite}
+  .cl{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.55cqw;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
+  .cm{flex:none;border-radius:.8cqw;background:rgba(255,255,255,.055);border:.12cqw solid rgba(127,227,220,.22);padding:.5cqw .8cqw .6cqw}
+  .cm .top{display:flex;justify-content:space-between;align-items:baseline;gap:.5cqw}
+  .cm b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.35cqw;color:#F6B221;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cm .ago{flex:none;font-size:.85cqw;color:#8FB0B8;font-weight:600}
+  .cm .tx{font-size:1.2cqw;line-height:1.25;color:#F2F5FA;font-weight:500;margin-top:.15cqw;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .cm img{display:block;margin-top:.4cqw;max-width:100%;max-height:6.5cqw;border-radius:.5cqw;object-fit:cover}
+  .cm.new{animation:cmNew 4s ease-out}
+  @keyframes cmNew{0%{border-color:#7FE3DC;box-shadow:0 0 1.4cqw rgba(127,227,220,.6);background:rgba(127,227,220,.22)}100%{}}
+  .cm .pend{margin-top:.3cqw;font-size:.95cqw;color:#F4BC4C;font-weight:600}
+  .cl .empty{font-size:1.1cqw;color:#8FB0B8;line-height:1.4;padding:.6cqw .2cqw}
+  .dpmain .dph.allday small{overflow:hidden;text-overflow:ellipsis;min-width:0;margin-left:1cqw}
+  @media (prefers-reduced-motion:reduce){.cm.new{animation:none}}
   `;
   document.head.appendChild(css);
-  const foot = document.querySelector(".foot"); if (!foot) return;
-  const box = document.createElement("div"); box.className = "chat";
-  box.innerHTML = `<span class="lab">💬 TEAM CHAT</span><div class="win"><div class="track"></div></div>`;
-  foot.insertBefore(box, foot.firstChild);
-  const track = box.querySelector(".track");
+  const wrap = document.querySelector(".dpwrap"); if (!wrap) return;
+  const col = document.createElement("div"); col.className = "chatcol";
+  col.innerHTML = `<div class="dph"><b>Team <span>Chat</span></b><small><i></i>GroupMe</small></div><div class="cl"></div>`;
+  wrap.insertBefore(col, wrap.firstChild);
+  const list = col.querySelector(".cl");
   const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function ago(iso) {
     const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
@@ -482,18 +484,19 @@ setInterval(async()=>{try{const s=await sig();if(!s)return;if(base===null)base=s
     const h = Math.round(m / 60); if (h < 24) return h + "h ago";
     return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "short" });
   }
-  let sig = "";
-  function draw(list) {
-    const s = JSON.stringify(list) + "|" + list.map(m => ago(m.at)).join(",");
+  const key = m => m.at + "|" + m.name + "|" + m.text + "|" + m.image;
+  let sig = "", seen = null, paused = false;
+  function draw(msgs) {
+    const s = paused + JSON.stringify(msgs) + "|" + msgs.map(m => ago(m.at)).join(",");
     if (s === sig) return; sig = s;
-    foot.classList.toggle("has-chat", list.length > 0);
-    if (!list.length) { track.innerHTML = ""; return; }
-    const one = list.map(m => `<span class="it"><b>${e(m.name)}</b>${m.text ? `<span>${e(m.text)}</span>` : ""}${m.image ? `<img src="${e(m.image)}" alt="" referrerpolicy="no-referrer">${m.text ? "" : "<span>sent a photo</span>"}` : ""}<span class="ago">${e(ago(m.at))}</span></span><span class="dot">●</span>`).join("");
-    track.innerHTML = `<span class="set">${one}</span><span class="set">${one}</span>`;
-    requestAnimationFrame(() => { const w = track.scrollWidth / 2; track.style.setProperty("--dur", Math.max(20, Math.round(w / (box.clientWidth / 12))) + "s"); });
+    if (paused) { list.innerHTML = `<div class="empty">Team chat is paused.</div>`; return; }
+    if (!msgs.length) { list.innerHTML = `<div class="empty">Post in the Drive Thru Showdown Chat and it shows up here.</div>`; seen = new Set(); return; }
+    const fresh = seen ? msgs.filter(m => !seen.has(key(m))).map(key) : [];
+    seen = new Set(msgs.map(key));
+    list.innerHTML = [...msgs].reverse().map(m => `<div class="cm${fresh.includes(key(m)) ? " new" : ""}"><div class="top"><b>${e(m.name)}</b><span class="ago">${e(ago(m.at))}</span></div>${m.text ? `<div class="tx">${e(m.text)}</div>` : ""}${m.image ? `<img src="${e(m.image)}" alt="" referrerpolicy="no-referrer">` : ""}${m.pending ? `<div class="pend">📷 Photo waiting for approval</div>` : ""}</div>`).join("");
   }
   let last = [];
-  const load = () => fetch("/api/chat", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.messages)) { last = d.messages; draw(last); } }).catch(() => {});
+  const load = () => fetch("/api/chat?n=" + SHOW, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.messages)) { paused = !!d.paused; last = d.messages; draw(last); } }).catch(() => {});
   load(); setInterval(load, 3000); setInterval(() => draw(last), 60000);
 })();
 </script>
