@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Birthday Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Team Birthday Board: Zaxby's navy + red party banner, month pills, one party card per store with the shout-out to copy.
+   Read-only. The roster lives in /birthdays.json on the Store Screens server. */
+:root{
+  --bg:#F5F7FB; --surface:#FFFFFF; --ink:#14233F; --muted:#5A6780; --line:#DFE4EE;
+  --accent:#C8102E; --accent-ink:#FFFFFF; --gold:#FDB913; --chip:#EAEEF6; --today:#FFF4CC; --today-ink:#5E4300;
+  --navy:#1F3A68; --red:#C8102E;
+  --c1:#C8102E; --c2:#1F3A68; --c3:#E35205; --c4:#2B5BA8; --c5:#8C1D2F; --c6:#0F6E6E;
+  --tint:12%;
+  --display:"Oswald","Arial Narrow","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.inner{max-width:1120px;margin:0 auto;padding-left:16px;padding-right:16px}
+.wrap{padding-block:24px 64px;display:flex;flex-direction:column;gap:26px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-size:28px;font-weight:600;text-transform:uppercase}
+h3{font-size:24px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.035) 46px 92px),linear-gradient(115deg,#13264A 0%,#1F3A68 55%,#C8102E 55.2%,#A50D26 100%);border-bottom:6px solid var(--gold);padding:30px 0 34px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .inner{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.hero h1{font-size:clamp(44px,8vw,76px);font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.hero h1 span{display:inline-block}
+.hero h1 .hl{color:var(--gold)}
+.hero p{margin:10px 0 0;max-width:56ch;font-size:16px;color:#E8EEFA}
+.hero .eyebrow{color:var(--gold);font-size:14px;letter-spacing:.18em}
+.status{display:inline-block;margin-top:12px;font-size:13px;font-weight:600;background:rgba(255,255,255,.22);padding:4px 12px;border-radius:999px}
+.balloons{width:150px;height:150px;flex:0 0 auto}
+@media (max-width:560px){.balloons{display:none}}
+@media (prefers-reduced-motion:no-preference){.balloons g{animation:float 4s ease-in-out infinite}.balloons g:nth-child(2){animation-delay:-1.3s}.balloons g:nth-child(3){animation-delay:-2.6s}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.months{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
+.months button{flex:0 0 auto;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--display);padding:7px 14px;border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums}
+.months button .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--chip);color:var(--muted);font:600 12px/20px var(--body)}
+.months button:hover{border-color:var(--accent)}
+.months button[aria-pressed="true"]{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 0 var(--navy)}
+.months button[aria-pressed="true"] .n{background:rgba(255,255,255,.3);color:#fff}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.summary{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.summary .big{font-family:var(--display);font-size:20px;font-weight:600;color:var(--muted)}
+.summary .big strong{font-size:34px;color:var(--accent);margin-right:4px}
+
+.storepick{display:flex;flex-wrap:wrap;gap:8px}
+.storepick button{border:2px solid var(--line);background:var(--surface);color:var(--muted);font:600 13px var(--body);padding:5px 12px;border-radius:999px;cursor:pointer}
+.storepick button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.stores{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+.store{--c:var(--c1);background:var(--surface);border:2px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 22%,transparent)}
+.store[data-i="1"]{--c:var(--c2)}.store[data-i="2"]{--c:var(--c3)}.store[data-i="3"]{--c:var(--c4)}.store[data-i="4"]{--c:var(--c5)}.store[data-i="5"]{--c:var(--c6)}
+.store-top{background:var(--c);color:#fff;padding:16px 18px 26px;position:relative}
+.store-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;
+  background:linear-gradient(135deg,transparent 50%,var(--surface) 50%) 0 0/16px 16px repeat-x,linear-gradient(225deg,transparent 50%,var(--surface) 50%) 0 0/16px 16px repeat-x}
+.pennants{position:absolute;left:0;right:0;top:0;height:14px;display:flex;justify-content:space-around;pointer-events:none}
+.pennants i{width:12px;height:14px;clip-path:polygon(0 0,100% 0,50% 100%);opacity:.95}
+.pennants i:nth-child(3n+1){background:#FDB913}.pennants i:nth-child(3n+2){background:#fff}.pennants i:nth-child(3n+3){background:#C8102E}
+.store-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:8px}
+.store-head h3{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.count{font-size:13px;font-weight:700;white-space:nowrap;background:rgba(255,255,255,.25);padding:3px 10px;border-radius:999px}
+.store-body{padding:6px 18px 18px;display:flex;flex-direction:column;gap:14px}
+.bdays{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bdays li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c) var(--tint),transparent)}
+.bdays li.is-today{background:var(--today);color:var(--today-ink);box-shadow:0 0 0 2px var(--gold) inset}
+.date{font-variant-numeric:tabular-nums;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#fff;text-align:center;background:var(--c);border-radius:10px;padding:4px 0 3px;line-height:1.1}
+.date b{display:block;font-family:var(--display);font-size:22px;letter-spacing:0}
+.name{font-weight:700;font-size:16px;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:6px}
+.name svg{flex:0 0 auto;width:18px;height:18px}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:var(--surface);color:var(--muted);white-space:nowrap}
+.tag.today{background:var(--gold);color:#3A2400}
+.tag.week{background:var(--c);color:#fff}
+.tag.passed{opacity:.75}
+.empty-store{color:var(--muted);font-size:14px;margin:0;padding:10px 0}
+.shout{display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--c) 7%,var(--surface));border:2px dashed color-mix(in srgb,var(--c) 45%,transparent);border-radius:14px;padding:12px}
+.shout .eyebrow{color:var(--c)}
+.shout textarea{width:100%;resize:vertical;border:0;border-radius:10px;padding:10px;font:14px/1.55 var(--body);background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer}
+.store .btn.primary{background:var(--c);border-color:var(--c);color:#fff}
+.hint{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:20}
+.tagline{margin-top:8px;padding-block:18px;border-top:4px solid var(--red);text-align:center;font:600 12px var(--body);letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.tagline b{color:var(--red);margin:0 8px}
+#burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:no-preference){
+  .store{transition:transform .2s;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--d,0) * 90ms)}
+  .store:hover{transform:translateY(-4px) rotate(-.4deg)}
+  @keyframes pop{from{transform:translateY(22px) scale(.96)}to{transform:none}}
+  .bdays li{transition:transform .15s}
+  .bdays li:hover{transform:scale(1.02)}
+  .bdays li:hover .date{animation:hop .5s ease}
+  @keyframes hop{30%{transform:translateY(-6px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+  .bdays li.is-today{background:linear-gradient(100deg,var(--today) 30%,color-mix(in srgb,var(--gold) 55%,var(--today)) 50%,var(--today) 70%) 0 0/250% 100%;animation:shine 2.6s linear infinite}
+  @keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+  .tag.today{animation:beat 1.2s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .name svg .flame{transform-origin:12px 5px;animation:flick .45s ease-in-out infinite alternate}
+  @keyframes flick{from{transform:scaleY(1) rotate(-6deg)}to{transform:scaleY(1.25) rotate(6deg)}}
+  .hero h1 span:not(.hl){animation:wave 2.8s ease-in-out infinite;animation-delay:calc(var(--i) * 80ms)}
+  @keyframes wave{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-7px)}}
+  .pennants i{transform-origin:top;animation:sway 2.2s ease-in-out infinite;animation-delay:calc(var(--i,0) * -150ms)}
+  @keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+  .btn.primary:active{transform:scale(.95)}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="inner">
+    <div>
+      <div class="eyebrow">Zaxby's · Celebrating our team</div>
+      <h1 id="title" aria-label="Birthday Board">Birthday <span class="hl">Board</span></h1>
+      <p>Pick a month to see whose birthday it is at each store, then copy the shout-out and post it to that store's team.</p>
+      <span class="status" id="status">Loading roster…</span>
+    </div>
+    <svg class="balloons" viewBox="0 0 150 150" aria-hidden="true">
+      <g><path d="M45 92 Q40 115 52 140" stroke="#fff" stroke-width="1.5" fill="none"/><ellipse cx="45" cy="60" rx="24" ry="30" fill="#FDB913"/><path d="M41 89 l4 6 4-6z" fill="#FDB913"/><ellipse cx="37" cy="48" rx="6" ry="9" fill="#fff" opacity=".45"/></g>
+      <g><path d="M90 80 Q96 112 80 140" stroke="#fff" stroke-width="1.5" fill="none"/><ellipse cx="90" cy="46" rx="26" ry="32" fill="#FFFFFF"/><path d="M86 77 l4 6 4-6z" fill="#FFFFFF"/><ellipse cx="81" cy="34" rx="6" ry="9" fill="#fff" opacity=".45"/></g>
+      <g><path d="M120 100 Q118 120 104 140" stroke="#fff" stroke-width="1.5" fill="none"/><ellipse cx="122" cy="74" rx="20" ry="25" fill="#C8102E"/><path d="M118 98 l4 5 4-5z" fill="#C8102E"/><ellipse cx="115" cy="64" rx="5" ry="7" fill="#fff" opacity=".45"/></g>
+    </svg>
+  </div>
+</header>
+
+<div class="inner wrap">
+  <nav class="months" id="months" aria-label="Month"></nav>
+  <div class="summary" id="summary"></div>
+  <div class="storepick" id="storepick" aria-label="Store"></div>
+  <div class="stores" id="stores"></div>
+</div>
+<footer class="inner"><div class="tagline">Guest focused<b>•</b>Develop talent<b>•</b>Operational excellence<b>•</b>Continuous improvement</div></footer>
+<canvas id="burst" aria-hidden="true"></canvas>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SHORT=MONTHS.map(m=>m.slice(0,3));
+// Eastern time, so every store sees the same "today"
+const etNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{m:+p.month,d:+p.day}};
+let today=etNow(), month=today.m, people=[], loaded=false;
+// ?store=Shelby%20Ray opens the board on one store (handy for each store's own link)
+let onlyStore=new URLSearchParams(location.search).get("store")||"";
+
+const $=id=>document.getElementById(id);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,v)}for(const c of kids)if(c!=null)e.append(c);return e};
+
+function cake(){
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+  svg.innerHTML='<rect x="4" y="12" width="16" height="8" rx="2" fill="var(--c)"/><path d="M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0" stroke="#fff" stroke-width="1.4" fill="none"/><rect x="11" y="6" width="2" height="6" fill="var(--gold)"/><path class="flame" d="M12 2c1.4 1.6 1.4 2.8 0 3.6C10.6 4.8 10.6 3.6 12 2z" fill="#FF7A00"/>';
+  return svg;
+}
+function burst(btn){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=$("burst"),ctx=cv.getContext("2d"),d=devicePixelRatio||1;
+  cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);
+  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const cols=["#C8102E","#FDB913","#1F3A68","#FFFFFF","#E35205"];
+  const ps=Array.from({length:70},()=>{const a=Math.random()*6.28,v=3+Math.random()*6;return{x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,s:4+Math.random()*5,r:Math.random()*6,c:cols[Math.random()*5|0]}});
+  let f=0;(function step(){ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.vx*=.98;p.r+=.2;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-f/70);ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}
+    if(++f<70)requestAnimationFrame(step);else ctx.clearRect(0,0,innerWidth,innerHeight)})();
+}
+(function(){const h=$("title");let i=0;for(const node of [...h.childNodes]){
+  const wrap=document.createDocumentFragment(),text=node.textContent;
+  for(const ch of text){if(ch===" "){wrap.append(" ");continue}const sp=document.createElement("span");sp.textContent=ch;sp.style.setProperty("--i",i++);sp.setAttribute("aria-hidden","true");wrap.append(sp)}
+  if(node.nodeType===1){node.replaceChildren(wrap)}else node.replaceWith(wrap)}})();
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200)}
+
+const stores=()=>[...new Set(people.map(p=>p.store))].sort((a,b)=>a.localeCompare(b));
+
+function shoutout(store,list,m){
+  const lines=list.map(p=>`🎂 ${p.name}, ${SHORT[m-1]} ${p.day}`).join("\n");
+  const who=list.length===1?"one of our own":`${list.length} of our team members`;
+  return `🎉 Happy Birthday from Zaxby's ${store}! 🎉\n\nThis ${MONTHS[m-1]} we're celebrating ${who}:\n${lines}\n\nWhen you see them on shift, wish them a great day. Thanks for everything you bring to this team!`;
+}
+async function copyText(text,ta){
+  try{await navigator.clipboard.writeText(text);toast("Copied. Ready to paste.")}
+  catch{ta.focus();ta.select();toast("Selected. Press Ctrl+C (or ⌘C) to copy.")}
+}
+
+function renderMonths(){
+  const nav=$("months");nav.replaceChildren();
+  MONTHS.forEach((name,i)=>{
+    const m=i+1,n=people.filter(p=>p.month===m&&(!onlyStore||p.store===onlyStore)).length;
+    const b=el("button",{type:"button","aria-pressed":String(m===month)},SHORT[i],el("span",{class:"n",text:String(n)}));
+    b.title=`${name}: ${n} birthday${n===1?"":"s"}`;
+    b.onclick=()=>{month=m;render()};
+    nav.append(b);
+  });
+  const on=nav.querySelector('[aria-pressed="true"]');if(on)requestAnimationFrame(()=>{nav.scrollLeft=on.offsetLeft-nav.offsetLeft-nav.clientWidth/2+on.offsetWidth/2});
+}
+function renderStorePick(){
+  const sp=$("storepick");sp.replaceChildren();
+  const all=el("button",{type:"button","aria-pressed":String(!onlyStore),text:"All stores"});all.onclick=()=>{onlyStore="";render()};sp.append(all);
+  for(const s of stores()){const b=el("button",{type:"button","aria-pressed":String(onlyStore===s),text:s});b.onclick=()=>{onlyStore=s;render()};sp.append(b)}
+}
+function renderBoard(){
+  const sts=stores().filter(s=>!onlyStore||s===onlyStore);
+  const inMonth=people.filter(p=>p.month===month&&sts.includes(p.store)).sort((a,b)=>a.day-b.day||a.name.localeCompare(b.name));
+  $("summary").replaceChildren(
+    el("h2",{text:MONTHS[month-1]+(month===today.m?" (this month)":"")}),
+    el("span",{class:"big"},el("strong",{text:String(inMonth.length)})," birthday"+(inMonth.length===1?"":"s")+" to celebrate"+(onlyStore?" at "+onlyStore:" across "+sts.length+" store"+(sts.length===1?"":"s")))
+  );
+  const wrap=$("stores");wrap.replaceChildren();
+  if(!loaded){wrap.append(el("p",{class:"hint",text:"Loading the roster…"}));return}
+  const isThisMonth=month===today.m;
+  sts.forEach((s,si)=>{
+    const list=inMonth.filter(p=>p.store===s);
+    const card=el("article",{class:"store","data-i":String(stores().indexOf(s)%6),style:"--d:"+si});
+    const pen=el("div",{class:"pennants","aria-hidden":"true"});for(let k=0;k<14;k++)pen.append(el("i",{style:"--i:"+k}));
+    card.append(el("div",{class:"store-top"},pen,el("div",{class:"store-head"},el("h3",{text:s}),el("span",{class:"count",text:list.length+(list.length===1?" birthday":" birthdays")}))));
+    const cb=el("div",{class:"store-body"});card.append(cb);
+    if(list.length){
+      const ul=el("ul",{class:"bdays"});
+      for(const p of list){
+        let tag=null;
+        if(isThisMonth&&p.day===today.d) tag=el("span",{class:"tag today",text:"Today"});
+        else if(isThisMonth&&p.day<today.d) tag=el("span",{class:"tag passed",text:"Celebrated"});
+        else if(isThisMonth&&p.day-today.d<=7) tag=el("span",{class:"tag week",text:"This week"});
+        ul.append(el("li",{class:tag&&tag.textContent==="Today"?"is-today":""},
+          el("span",{class:"date"},SHORT[month-1],el("b",{text:String(p.day)})),
+          el("span",{class:"name"},cake(),p.name),
+          tag||el("span")));
+      }
+      cb.append(ul);
+      const text=shoutout(s,list,month);
+      const ta=el("textarea",{"aria-label":`Shout-out for ${s}`});ta.value=text;ta.rows=text.split("\n").length+4;
+      const btn=el("button",{class:"btn primary",type:"button",text:"Copy shout-out"});
+      btn.onclick=()=>{burst(btn);copyText(ta.value,ta)};
+      cb.append(el("div",{class:"shout"},el("span",{class:"eyebrow",text:"Shout-out to post"}),ta,el("div",{class:"row"},btn,el("span",{class:"hint",text:"Edit the text before copying if you like."}))));
+    } else cb.append(el("p",{class:"empty-store",text:`No birthdays at ${s} in ${MONTHS[month-1]}.`}));
+    wrap.append(card);
+  });
+}
+function render(){renderMonths();renderStorePick();renderBoard()}
+
+render();
+fetch("/birthdays.json?t="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  people=(j.people||[]).filter(p=>p.name&&p.month>=1&&p.month<=12&&p.day>=1&&p.day<=31);
+  loaded=true;
+  if(onlyStore&&!stores().includes(onlyStore)){const hit=stores().find(s=>s.toLowerCase().startsWith(onlyStore.toLowerCase()));onlyStore=hit||""}
+  $("status").textContent=`${people.length} team members · ${stores().length} stores`;
+  render();
+}).catch(()=>{loaded=true;$("status").textContent="Couldn't load the roster. Try refreshing.";render()});
+// roll over to the new day/month without a refresh
+setInterval(()=>{const t=etNow();if(t.d!==today.d){const follow=month===today.m;today=t;if(follow)month=t.m;render()}},60000);
+
+(function(){
+  const cv=$("confetti"),ctx=cv.getContext("2d");
+  const cols=["#FDB913","#FFFFFF","#FF5A6E","#FFD966","#9CC0FF"];
+  let w,h,bits=[];const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+    const n=Math.round(w*h/2600);bits=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,s:4+Math.random()*6,r:Math.random()*6.28,vr:(Math.random()-.5)*.06,vy:.25+Math.random()*.6,c:cols[Math.random()*cols.length|0],t:Math.random()<.35}));draw()}
+  function draw(){ctx.clearRect(0,0,w,h);for(const b of bits){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.r);ctx.fillStyle=b.c;ctx.globalAlpha=.85;
+    if(b.t){ctx.beginPath();ctx.arc(0,0,b.s/2.2,0,6.28);ctx.fill()}else ctx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);ctx.restore()}}
+  function tick(){for(const b of bits){b.y+=b.vy;b.r+=b.vr;b.x+=Math.sin(b.y/30)*.3;if(b.y>h+10){b.y=-10;b.x=Math.random()*w}}draw();if(!document.hidden)requestAnimationFrame(tick);else setTimeout(()=>requestAnimationFrame(tick),500)}
+  size();addEventListener("resize",size);if(!still)requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
