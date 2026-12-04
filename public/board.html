@@ -494,7 +494,7 @@ setInterval(async()=>{try{const s=await sig();if(!s)return;if(base===null)base=s
   }
   let last = [];
   const load = () => fetch("/api/chat", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { if (d && Array.isArray(d.messages)) { last = d.messages; draw(last); } }).catch(() => {});
-  load(); setInterval(load, 15000); setInterval(() => draw(last), 60000);
+  load(); setInterval(load, 3000); setInterval(() => draw(last), 60000);
 })();
 </script>
 </body>
