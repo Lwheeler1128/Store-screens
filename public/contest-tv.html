@@ -95,8 +95,9 @@ function render(){
   const { mgrs, stores } = C.combine("all");
   const ranked = mgrs.filter(r => r.ok), out = mgrs.length - ranked.length, W = C.WEEKS.length, multi = W > 1;
   document.getElementById("kicker").textContent = (W >= C.totalWeeks ? "Final standings · " + W + "-week average" : multi ? "Overall standings · " + W + "-week average" : "Contest to date") + " · lower time wins";
-  document.getElementById("weeks").innerHTML = Array.from({ length: C.totalWeeks }, (_, i) => { const w = C.WEEKS[i];
-    return `<div class="wk ${w ? "done" : ""}"><b>Week ${i + 1}</b><small>${w ? esc(w.dates) : "Coming up"}</small></div>`; }).join("");
+  // One compact chip for the contest's progress, so the header row fits the screen next to the GOAT chip
+  const lastW = C.WEEKS[C.WEEKS.length - 1];
+  document.getElementById("weeks").innerHTML = `<div class="wk done"><b>Week ${C.WEEKS.length} of ${C.totalWeeks}</b><small>${C.WEEKS.length >= C.totalWeeks ? "Final · " : "Latest · "}${esc(lastW.dates)}</small></div>`;
   const wkTimes = r => multi ? `<span class="wkc">${C.WEEKS.map((w, i) => `<span>${r.times[i] != null ? fmt(r.times[i]) : "—"}</span>`).join("")}</span>` : `<span></span>`;
   const pl = ["1st", "2nd", "3rd"];
   document.getElementById("ssec").textContent = multi ? "Store standings · " + C.WEEKS.map((w, i) => "Wk " + (i + 1)).join(" · ") : "Store standings";
@@ -130,7 +131,7 @@ render();
   css.textContent = `.goatchip{display:flex;flex-direction:column;justify-content:center;border:.12cqw solid #F6B221;background:rgba(246,178,33,.14);border-radius:.7cqw;padding:.35cqw .9cqw;white-space:nowrap}
 .goatchip b{font-family:"Barlow Condensed",sans-serif;font-size:1.5cqw;line-height:1.1;color:#F6C46A}.goatchip small{font-size:.9cqw;color:#C9D3E4}
 .goatsm{font-size:.75em;margin-left:.3em}
-.head h1{white-space:nowrap}#weeks{gap:.5cqw}#weeks .wk{width:auto;min-width:0;flex:0 1 auto;padding-left:.8cqw;padding-right:.8cqw}`;
+.head h1{white-space:nowrap}#weeks{gap:.5cqw}#weeks .wk{width:auto;min-width:0;flex:0 0 auto;padding-left:.8cqw;padding-right:.8cqw;white-space:nowrap}`;
   document.head.appendChild(css);
   const addChip = () => {
     const wk = document.getElementById("weeks");

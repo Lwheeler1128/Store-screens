@@ -41,6 +41,30 @@ window.CONTEST = {
              "Cobin A.": [52, 66, 95, 95], "Long R.": [43, 63, 90, 91], "Hulsey L.": [71, 74, 107, 102], "Simmons A.": [81, 71, 151, 112],
              "Hogan A.": [20, 66, 53, 103], "Witko A.": [20, 70, 80, 115], "Hopper R.": [40, 69, 103, 114], "Parker M.": [27, 67, 102, 121],
              "Greene D.": [27, 57, 73, 81], "Smith J.": [29, 59, 78, 85], "Hamilton D.": [30, 61, 83, 94]}
+    },
+    { label: "Week 2", dates: "Nov 30 – Dec 6",
+      stores: [
+        ["Moncks Corner #25901", 389, 2463],
+        ["Dorchester #35403", 383, 2124],
+        ["Shelby Ray #35402", 376, 1671],
+        ["Tanger #55801", 291, 1540],
+        ["University #35401", 296, 1931]],
+      managers: [
+        ["Dunn C.", "Moncks Corner", 10, 1014, 362], ["Nolan J.", "Moncks Corner", 8, 734, 366],
+        ["Chisom T.", "Moncks Corner", 11, 1060, 381], ["Galloway C.", "Moncks Corner", 14, 1309, 390],
+        ["Schmidt C.", "Moncks Corner", 11, 834, 403], ["Martin D.", "Moncks Corner", 9, 924, 421],
+        ["Cooper D.", "Moncks Corner", 12, 895, 438],
+        ["Wall M.", "University", 11, 701, 274], ["Lashway Z.", "University", 13, 923, 296],
+        ["Thomas C.", "University", 10, 663, 298], ["Alvarez J.", "University", 8, 658, 323],
+        ["Wright Q.", "University", 5, 417, 363],
+        ["Cobin A.", "Dorchester", 9, 710, 381], ["Hulsey L.", "Dorchester", 11, 906, 386],
+        ["Long R.", "Dorchester", 10, 746, 392], ["Simmons A.", "Dorchester", 11, 722, 414],
+        ["Witko A.", "Tanger", 14, 749, 249], ["Hogan A.", "Tanger", 12, 686, 309],
+        ["Hopper R.", "Tanger", 12, 710, 324], ["Parker M.", "Tanger", 14, 703, 328],
+        // Smith J. (Dorchester) worked mostly at Dorchester this week plus 2 dayparts at Shelby; both stores combined
+        ["Singleton E.", "Shelby Ray", 13, 865, 317], ["Hamilton D.", "Shelby Ray", 14, 821, 399],
+        ["Greene D.", "Shelby Ray", 11, 542, 468], ["Smith J.", "Dorchester", 15, 1125, 347]],
+      comp: {"Dunn C.": [54, 60, 163, 86], "Nolan J.": [66, 64, 154, 83], "Chisom T.": [61, 63, 171, 86], "Galloway C.": [73, 63, 188, 85], "Schmidt C.": [60, 67, 184, 94], "Martin D.": [57, 61, 155, 81], "Cooper D.": [73, 66, 206, 95], "Wall M.": [39, 60, 78, 84], "Lashway Z.": [46, 64, 90, 86], "Thomas C.": [49, 64, 84, 89], "Alvarez J.": [67, 67, 92, 87], "Wright Q.": [69, 71, 122, 93], "Cobin A.": [75, 70, 127, 97], "Hulsey L.": [75, 71, 122, 99], "Long R.": [83, 68, 115, 98], "Simmons A.": [77, 67, 142, 107], "Witko A.": [21, 60, 72, 93], "Hogan A.": [46, 66, 84, 97], "Hopper R.": [38, 69, 90, 101], "Parker M.": [38, 69, 80, 112], "Singleton E.": [48, 70, 117, 95], "Hamilton D.": [54, 71, 143, 106], "Greene D.": [67, 75, 165, 114], "Smith J.": [61, 63, 110, 93]}
     }
   ],
   // Off the board entirely: Wesner K. (DM), Blake B. (gone from #35403)
@@ -48,7 +72,7 @@ window.CONTEST = {
   LEFT: [],
   // Weeks a manager is excused from (vacation), by week index (0 = Week 1). Excused weeks don't count as missed.
   EXCUSED: { "Singleton E.": [0] },
-  // GMs are ranked but can't win the prize. Singleton E. (Shelby GM) was on vacation in Week 1.
+  // GMs are ranked but can't win the prize. Singleton E. (Shelby GM) was on vacation in Week 1 (excused) and back in Week 2.
   GMS: ["Lashway Z.", "Singleton E.", "Galloway C.", "Witko A."],
   STORE_LABEL: {}
 };
