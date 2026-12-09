@@ -241,6 +241,12 @@ code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;background:va
       <div class="row"><label class="btn" style="cursor:pointer">Upload celebrations.json by hand<input type="file" id="ceFile" accept=".json,application/json" hidden></label><span class="muted">Only needed if the link stops working.</span></div>
     </div>
     <div class="panel" style="grid-column:1/-1">
+      <div class="row"><h2>Pull-forward check</h2><span class="pill">Side test · not on the boards</span><span class="sp"></span><select id="pfDay"></select><button class="btn" id="pfRefresh">Refresh</button></div>
+      <p class="sub">Counted from Berry's live car feed. <b>PF %</b> = cars pulled forward ÷ cars counted (limit 10%). <b>Flag %</b> = pulled forward with no car behind ÷ cars counted (limit 2%). "If the rule were on" shows who would be disqualified at close and how the race wins would move. Compare these with Berry's reports before turning the rule on.</p>
+      <div class="tw"><table id="pfTable"></table></div>
+      <div id="pfRaces" class="muted" style="line-height:1.6"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
       <div class="row"><h2>Team chat</h2><span class="sp"></span><span class="pill" id="gmStatus"></span></div>
       <p class="sub">The newest messages from your GroupMe team chat show in the Team Chat panel on the Showdown board. A listen-only GroupMe bot sends each new message here; it never posts in the chat. Messages with bad language are kept off the board automatically.</p>
       <div class="row" style="gap:1.6rem">
@@ -526,12 +532,35 @@ $("#gmTable").addEventListener("click",async e=>{const b=e.target.closest("[data
 async function gmSet(o,msg){try{GM={...GM,...await call("POST","/api/chat/settings",o)};renderChat();toast(msg)}catch(err){if(err.message!=="auth")toast(err.message);renderChat()}}
 $("#gmPause").addEventListener("change",e=>gmSet({paused:e.target.checked},e.target.checked?"Chat paused on all boards":"Chat back on the boards"));
 $("#gmHold").addEventListener("change",e=>gmSet({holdPhotos:e.target.checked},e.target.checked?"Photos now wait for approval":"Photos show automatically"));
+
+/* ---------- pull-forward check (side test) ---------- */
+let PF=null;
+async function loadPF(){try{PF=await call("GET","/api/pullforward");const sel=$("#pfDay"),cur=sel.value;const days=Object.keys(PF.days||{}).sort().reverse();
+  sel.innerHTML=days.length?days.map(d=>`<option value="${d}">${d===PF.today?"Today (so far)":new Date(d+"T12:00:00").toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}</option>`).join(""):`<option>No days yet</option>`;
+  if(days.includes(cur))sel.value=cur;renderPF()}catch(e){}}
+function renderPF(){
+  if(!PF)return;const date=$("#pfDay").value,day=(PF.days||{})[date];const L=PF.limits||{pullForward:10,flagged:2};
+  if(!day){$("#pfTable").innerHTML="";$("#pfRaces").textContent="No pull-forward data yet. The first numbers show up a few minutes after the counter starts.";return}
+  const final=date!==PF.today;
+  const rows=Object.entries(day.stores).map(([code,x])=>{const c=x.cars||0,pp=c?x.pulled/c*100:null,fp=c?x.flagged/c*100:null;
+    const enough=c>=30&&c>=0.6*(x.todayCars||0);const dq=enough&&(pp>L.pullForward||fp>L.flagged);return{code,x,c,pp,fp,enough,dq}}).sort((a,b)=>(b.pp||0)-(a.pp||0));
+  const pc=(v,lim)=>v==null?"--":`<b style="color:${v>lim?"var(--bad)":"var(--good)"}">${v.toFixed(1)}%</b>`;
+  $("#pfTable").innerHTML=`<thead><tr><th>Store</th><th>Berry cars</th><th>Counted</th><th>Pulled fwd</th><th>PF %</th><th>No car behind</th><th>Flag %</th><th>If the rule were on${final?"":" (at close)"}</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.x.name)}</b> <span class="muted">${r.x.num?"#"+esc(r.x.num):""}</span></td><td>${r.x.todayCars||0}</td><td>${r.c}</td><td>${r.x.pulled||0}</td><td>${pc(r.pp,L.pullForward)}</td><td>${r.x.flagged||0}</td><td>${pc(r.fp,L.flagged)}</td><td>${!r.enough?"<span class='muted'>Not enough counted to judge</span>":r.dq?`<b style="color:var(--bad)">DQ${final?"":" if it stays over"}</b> <span class="muted">(${[r.pp>L.pullForward?"PF over 10%":"",r.fp>L.flagged?"flag over 2%":""].filter(Boolean).join(", ")})</span>`:"<span style='color:var(--good);font-weight:600'>OK</span>"}</td></tr>`).join("")}</tbody>`;
+  // race wins with and without the disqualified stores (same rules as the board: 5+ cars, tie goes to more cars)
+  const names=["","Open","Lunch","Afternoon","Dinner","Late","Late Night"],dqs=new Set(rows.filter(r=>r.dq).map(r=>r.code));
+  const wd=new Date(date+"T12:00:00").getDay(),N=(wd===5||wd===6)?6:5;
+  const win=(n,skip)=>Object.entries(day.stores).map(([code,x])=>({code,x,p:(x.dayparts||[]).find(q=>q.dp===n)})).filter(o=>o.p&&o.p.t&&o.p.cars>=5&&!(skip&&dqs.has(o.code))).sort((a,b)=>(Math.round(a.p.t)-Math.round(b.p.t))||(b.p.cars-a.p.cars))[0];
+  const lines=[];for(let n=1;n<=N;n++){const a=win(n,false),b=win(n,true);if(!a)continue;
+    lines.push(`<b>${names[n]}</b>: ${esc(a.x.name)}${a.code===(b&&b.code)?"":` → <b style="color:var(--warn)">${b?esc(b.x.name):"no winner"}</b> <span class="muted">(${esc(a.x.name)} disqualified)</span>`}`)}
+  $("#pfRaces").innerHTML=dqs.size?`<div style="margin-top:.6rem"><b>Race wins if the rule were on${final?"":" (so far today)"}:</b></div>`+lines.join("<br>"):(lines.length?`<div style="margin-top:.6rem">No store would be disqualified${final?"":" so far today"}, so no race wins would change.</div>`:"");
+}
+$("#pfDay").addEventListener("change",renderPF);$("#pfRefresh").addEventListener("click",loadPF);
 /* ---------- start ---------- */
 async function start(){
   $("#login").hidden=true;$("#app").hidden=false;
   $("#shareUrl").value=store.get("ss_share")||"";
   try{S.info=await (await fetch("/api/info")).json()}catch(e){}
-  await load();loadLive();loadReviews();loadCelebrations();loadChat();setInterval(loadChat,60000);
+  await load();loadLive();loadReviews();loadCelebrations();loadChat();setInterval(loadChat,60000);loadPF();setInterval(loadPF,60000);
   $("#pv").src="/tv?store=all";
   const t=store.get("ss_tab");if(t&&["playlist","add","screens","settings"].includes(t))tab(t);
   setInterval(loadLive,15000);
