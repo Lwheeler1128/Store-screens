@@ -83,6 +83,69 @@ const READER = () => {
 
 // ---------- state ----------
 const live = {}; // code -> latest reading + status
+
+// ---------- pull-forward tracking (from Berry's live car feed) ----------
+// Every car in the lane has a serial number and the spot it's in. A car seen in the "pull_forward" spot was pulled forward.
+// It's "flagged" if no other car was in the lane behind it at that moment (checked for up to 15 seconds, to cover the
+// gap between Berry updates). Counts are per store per day (Eastern) and saved so a restart doesn't lose them.
+const PF_FILE = path.join(DATA_DIR, "pullforward.json");
+const etDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+let pfData = { date: etDay(), stores: {} }; // stores[code] = { seen: {serial:1}, pf: {serial: 0 ok | 1 flagged | null pending}, at: {serial: ms}, since }
+try { const d = JSON.parse(fs.readFileSync(PF_FILE, "utf8")); if (d.date === pfData.date) pfData = d; } catch {}
+let pfDirty = false;
+// Side test: each minute, keep a copy of every store's pull-forward counts with its cars and daypart times, one entry
+// per day, so past days can be checked against Berry's reports in the admin page. Nothing here changes the boards.
+const PF_HIST = path.join(DATA_DIR, "pullforward-history.json");
+let pfHist = { days: {} };
+try { pfHist = JSON.parse(fs.readFileSync(PF_HIST, "utf8")); pfHist.days = pfHist.days || {}; } catch {}
+function pfSnapshot() {
+  const date = etDay(); if (pfData.date !== date) return;
+  const stores = {};
+  for (const s of cfg.stores) {
+    const p = pfSummary(s.code), r = live[s.code] || {};
+    if (!p && !r.todayCars) continue;
+    if (r.updatedAt && new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(r.updatedAt)) !== date) continue; // yesterday's reading
+    stores[s.code] = { name: s.name, num: s.num || "", ...(p || {}), todayCars: r.todayCars || 0, todayAvg: r.todayAvg || null, dayparts: r.dayparts || [] };
+  }
+  if (!Object.keys(stores).length) return;
+  pfHist.days[date] = { updatedAt: new Date().toISOString(), stores };
+  const keep = Object.keys(pfHist.days).sort().slice(-60);
+  pfHist.days = Object.fromEntries(keep.map(k => [k, pfHist.days[k]]));
+  try { fs.writeFileSync(PF_HIST + ".tmp", JSON.stringify(pfHist)); fs.renameSync(PF_HIST + ".tmp", PF_HIST); } catch (e) { log("Couldn't save pull-forward history: " + e.message); }
+}
+setInterval(() => {
+  try { pfSnapshot(); } catch (e) { log("Pull-forward snapshot failed: " + e.message); }
+  if (!pfDirty) return; pfDirty = false;
+  try { fs.writeFileSync(PF_FILE + ".tmp", JSON.stringify(pfData)); fs.renameSync(PF_FILE + ".tmp", PF_FILE); } catch (e) { log("Couldn't save pull-forward counts: " + e.message); }
+}, 60000);
+function pfStore(code) {
+  const today = etDay();
+  if (pfData.date !== today) pfData = { date: today, stores: {} };
+  return pfData.stores[code] = pfData.stores[code] || { seen: {}, pf: {}, at: {}, since: new Date().toISOString() };
+}
+function trackPullForward(code, cars) {
+  if (!Array.isArray(cars)) return;
+  const st = pfStore(code), now = Date.now();
+  const inPF = c => Array.isArray(c.in_roi_usage) && c.in_roi_usage.includes("pull_forward");
+  const lane = cars.filter(c => c && c.serial_number != null && !inPF(c)).map(c => String(c.serial_number));
+  for (const c of cars) {
+    if (!c || c.serial_number == null) continue;
+    const id = String(c.serial_number);
+    if (!st.seen[id]) { st.seen[id] = 1; pfDirty = true; }
+    if (inPF(c) && !(id in st.pf)) { st.pf[id] = null; st.at[id] = now; pfDirty = true; }
+  }
+  for (const id in st.pf) {
+    if (st.pf[id] !== null) continue;
+    if (lane.some(x => x !== id)) { st.pf[id] = 0; delete st.at[id]; pfDirty = true; }
+    else if (now - (st.at[id] || now) > 15000) { st.pf[id] = 1; delete st.at[id]; pfDirty = true; }
+  }
+}
+function pfSummary(code) {
+  const st = pfData.date === etDay() ? pfData.stores[code] : null;
+  if (!st) return null;
+  const v = Object.values(st.pf);
+  return { cars: Object.keys(st.seen).length, pulled: v.length, flagged: v.filter(x => x === 1).length, since: st.since };
+}
 cfg.stores.forEach(s => { live[s.code] = { status: "starting" }; });
 
 function storeTokens(s) {
@@ -144,6 +207,10 @@ async function runStore(browser, s) {
     return route.continue();
   });
   const page = await ctx.newPage();
+  page.on("response", async resp => { // Berry's live car feed, used to count pull-forwards
+    if (!/\/drive_thru\/now/.test(resp.url())) return;
+    try { const j = await resp.json(); trackPullForward(s.code, j && j.results); } catch {}
+  });
   page.on("crash", () => { log(`${s.name}: dashboard tab crashed, reopening`); loadedAt = 0; });
   let loadedAt = 0, lastGood = 0, stuck = 0;
   const tokens = storeTokens(s);
@@ -326,6 +393,7 @@ async function api(req, res, url) {
     try { const count = celebrations.upload(body); return sendJson(res, 200, { ok: true, count, ...celebrations.adminView() }); }
     catch (e) { return sendJson(res, 400, { error: e.message }); }
   }
+  if (p === "/api/pullforward" && m === "GET") { pfSnapshot(); return sendJson(res, 200, { limits: { pullForward: 10, flagged: 2 }, today: etDay(), days: pfHist.days }); }
   if (p === "/api/chat/admin" && m === "GET") return sendJson(res, 200, { ...teamChat.adminView(), callbackPath: "/api/groupme/" + cfg.groupmeSecret });
   if (p === "/api/chat/hide" && m === "POST") {
     const body = JSON.parse((await readBody(req, 1e4)).toString() || "{}");
