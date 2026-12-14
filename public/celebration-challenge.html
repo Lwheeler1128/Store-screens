@@ -20,6 +20,7 @@
   .prize small{font-size:.95cqw;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
   .prize b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:3cqw;line-height:1}
   .p1{background:linear-gradient(160deg,#F6B221,#C98A0C);color:#1A1205}
+  .prize .bonus{font-size:.95cqw;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-top:.3cqw;white-space:nowrap}
   .p2{background:linear-gradient(160deg,#C9D3E0,#8E9AA8);color:#121821}
   .clock{border:.12cqw solid rgba(255,255,255,.18);border-radius:.8cqw;padding:.5cqw 1.2cqw;text-align:center;display:flex;flex-direction:column;justify-content:center;min-width:8cqw}
   .clock b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:3cqw;line-height:1}
@@ -47,12 +48,13 @@
   .row.ne{opacity:.6}.row.ne small em{font-style:normal;color:#F4BC4C}.row.ne .bar i{background:#4A5872}.pill.ne{background:rgba(255,255,255,.1);color:#C9D3E4}
   .pill{display:inline-block;font-size:.8cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.1cqw .5cqw;border-radius:.4cqw;margin-left:.5cqw;vertical-align:.15cqw;background:rgba(52,199,123,.18);color:#5CDB95}
   .side{display:flex;flex-direction:column;gap:1cqw;min-height:0}
-  .spot{border-radius:1cqw;padding:.9cqw 1.3cqw;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2cqw;background:rgba(255,255,255,.06);border-left:.5cqw solid}
+  .spot{border-radius:1cqw;padding:.7cqw 1.3cqw;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.2cqw;background:rgba(255,255,255,.06);border-left:.5cqw solid}
   .spot.s1{border-color:#F6B221}.spot.s2{border-color:#C9D3E0}
   .spot .amt{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:2.6cqw}
   .spot.s1 .amt{color:#F6B221}.spot.s2 .amt{color:#C9D3E0}
   .spot .who b{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:2.1cqw;line-height:1.05}
   .spot .who small{font-size:1cqw;color:#A8B6CF}
+  .spot .who .bonus{display:block;font-size:1.1cqw;font-weight:700;color:#F6B221;margin-top:.2cqw}
   .spot .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:2.4cqw}
   .spot.open .who b{color:#A8B6CF;font-size:1.7cqw}
   /* Last contest winners */
@@ -64,8 +66,8 @@
   .last .lw b{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.7cqw;color:#fff}
   .last .lw small{font-size:1cqw;color:#8FA0BC;margin-left:.5cqw}
   .last .lw .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.6cqw;color:#fff}
-  .rules{background:rgba(255,255,255,.04);border:.12cqw solid rgba(255,255,255,.1);border-radius:1cqw;padding:1cqw 1.3cqw;display:flex;flex-direction:column;gap:.7cqw;flex:1;min-height:0}
-  .rule{display:grid;grid-template-columns:2.4cqw 1fr;gap:.8cqw;align-items:start;font-size:1.25cqw;line-height:1.3;color:#C9D3E4}
+  .rules{background:rgba(255,255,255,.04);border:.12cqw solid rgba(255,255,255,.1);border-radius:1cqw;padding:.8cqw 1.3cqw;display:flex;flex-direction:column;gap:.45cqw;flex:1;min-height:0}
+  .rule{display:grid;grid-template-columns:2.4cqw 1fr;gap:.8cqw;align-items:start;font-size:1.2cqw;line-height:1.25;color:#C9D3E4}
   .rule .ic{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.6cqw;color:#F6B221;text-align:center}
   .rule b{color:#fff}
   .close{font-size:1.15cqw;color:#A8B6CF;line-height:1.35}
@@ -80,7 +82,7 @@
   <div class="head">
     <div><div class="kicker" id="kicker">SC market · team member contest</div><h1>Celebration <span>Challenge</span></h1></div>
     <div class="hright">
-      <div class="prize p1"><small>1st place</small><b id="pz1">$200</b></div>
+      <div class="prize p1"><small>1st place</small><b id="pz1">$200</b><span class="bonus" id="pzb1"></span></div>
       <div class="prize p2"><small>2nd place</small><b id="pz2">$100</b></div>
       <div class="clock"><b id="days">--</b><small id="daysLbl">days left</small></div>
     </div>
@@ -115,6 +117,8 @@ const CONTEST = {
   minToQualify: 10,
   finalOn: "2026-12-30",          // winners locked in (gives late SMG alerts for Nov 22 visits time to arrive)
   prizes: ["$200", "$100"],
+  bonus:  ["+ 4 Stingrays hockey tickets", ""],   // extra prize shown under the cash amount at the top (leave "" for none)
+  bonusLong: ["Plus 4 Stingrays hockey tickets", ""],   // same extra prize, shown in the prize spots
   show: 10,                       // rows on the leaderboard
   stores: { "25901": "Moncks Corner", "35401": "University", "35402": "Shelby", "35403": "Dorchester", "55801": "Tanger" },
   // Nicknames guests use -> first name on the schedule
@@ -208,6 +212,7 @@ function render(d) {
   document.getElementById("finTxt").textContent = md(CONTEST.finalOn);
   document.getElementById("pz1").textContent = CONTEST.prizes[0];
   document.getElementById("pz2").textContent = CONTEST.prizes[1];
+  document.getElementById("pzb1").textContent = (CONTEST.bonus || [])[0] || "";
   // days left (counting today)
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const endD = new Date(CONTEST.end + "T00:00"), startD = new Date(CONTEST.start + "T00:00");
@@ -232,9 +237,10 @@ function render(d) {
 
   const spot = (k, cls) => {
     const p = q[k];
-    if (!p) return `<div class="spot ${cls} open"><span class="amt">${CONTEST.prizes[k]}</span><span class="who"><b>Open · needs ${N}+ celebrations</b></span><span></span></div>`;
+    const bonus = (CONTEST.bonusLong || [])[k] ? `<span class="bonus">🏒 ${esc(CONTEST.bonusLong[k])}</span>` : "";
+    if (!p) return `<div class="spot ${cls} open"><span class="amt">${CONTEST.prizes[k]}</span><span class="who"><b>Open · needs ${N}+ celebrations</b>${bonus}</span><span></span></div>`;
     const tie = (q[k + 1] && q[k + 1].count === p.count) || (k && q[k - 1].count === p.count);
-    return `<div class="spot ${cls}"><span class="amt">${CONTEST.prizes[k]}</span><span class="who"><b>${esc(p.name)}</b><small>${esc(CONTEST.stores[p.store] || p.store)}${tie ? " · won tie, reached it first" : ""}</small></span><span class="n">${p.count}</span></div>`;
+    return `<div class="spot ${cls}"><span class="amt">${CONTEST.prizes[k]}</span><span class="who"><b>${esc(p.name)}</b><small>${esc(CONTEST.stores[p.store] || p.store)}${tie ? " · won tie, reached it first" : ""}</small>${bonus}</span><span class="n">${p.count}</span></div>`;
   };
   document.getElementById("spots").innerHTML = spot(0, "s1") + spot(1, "s2");
   const near = list.filter(p => p.eligible && p.count < N && p.count >= Math.max(1, N - 4)).slice(0, 3);
