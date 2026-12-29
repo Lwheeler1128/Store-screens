@@ -32,13 +32,33 @@
   .p2{border-color:#A9B5C2}.p2 .pl{color:#A9B5C2}
   .p3{border-color:#CF8A57}.p3 .pl{color:#CF8A57}
   .stores{display:flex;flex-direction:column;gap:.45cqw;flex:1;min-height:0}
-  .srow{flex:1 1 0;min-height:0;max-height:3.4cqw;display:grid;grid-template-columns:2.4cqw 1fr auto auto auto;align-items:center;gap:1cqw;background:rgba(255,255,255,.05);border-radius:.6cqw;padding:0 1cqw;font-size:1.5cqw}
+  .srow{flex:1 1 0;min-height:0;max-height:3.4cqw;display:grid;grid-template-columns:2.4cqw 1fr auto;align-items:center;gap:1cqw;background:rgba(255,255,255,.05);border-radius:.6cqw;padding:0 1cqw;font-size:1.5cqw}
+  .srow .nmw{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1}
+  .srow .nmw .w{overflow:hidden;text-overflow:ellipsis}
   .srow .n{font-family:"Barlow Condensed",sans-serif;font-weight:800;color:#7F8FAD}
   .srow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.7cqw}
   .srow .c{white-space:nowrap;font-size:.95cqw;color:#7F8FAD}
   .srow .t{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:1.8cqw;font-variant-numeric:tabular-nums}
   .srow.first{background:rgba(246,178,33,.16)}
   .right{display:flex;flex-direction:column;gap:.5cqw;min-height:0}
+  /* Final view (all weeks in): only the winners: top 3 managers, fastest store, fastest GM */
+  .tv.final .main{grid-template-columns:1fr 1fr;gap:2.4cqw}
+  .tv.final #gmc,.tv.final #ssec,.tv.final #stores,.tv.final #cols,.tv.final #mrows{display:none}
+  .fin{display:none}.tv.final .fin{flex:1;display:flex;flex-direction:column;gap:1.2cqw;min-height:0}
+  .tv.final #pods{flex:1;display:flex;flex-direction:column;gap:1.2cqw;min-height:0}
+  .tv.final .pod{flex:1;padding:1cqw 1.8cqw;grid-template-columns:7cqw 1fr auto}
+  .tv.final .pod .pl{font-size:3cqw}
+  .tv.final .pod .nm{font-size:3.2cqw}
+  .tv.final .pod .st{font-size:1.3cqw;margin-top:.3cqw}
+  .tv.final .pod .t{font-size:4.6cqw}
+  .fcard{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.7cqw;border-radius:1cqw;padding:1.4cqw 2cqw;background:rgba(255,255,255,.06);border-left:.5cqw solid #E0B440}
+  .fcard.gm{border-color:#A9B5C2;background:rgba(246,178,33,.06)}
+  .fcard .k{font-size:1.2cqw;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#F6C46A}
+  .fcard.gm .k{color:#C9D3E3}
+  .fcard .row{display:flex;align-items:baseline;justify-content:space-between;gap:1.5cqw}
+  .fcard .nm{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:4.2cqw;line-height:1;color:#F2F5FA}
+  .fcard .t{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:5cqw;line-height:1;font-variant-numeric:tabular-nums;color:#F2F5FA}
+  .fcard .st{font-size:1.3cqw;color:#A8B6CF}
   .cols,.mrow{display:grid;grid-template-columns:calc(var(--fs)*2) calc(var(--fs)*1.8) minmax(0,1.45fr) minmax(0,.8fr) var(--wk) calc(var(--fs)*3.2) calc(var(--fs)*3.2);column-gap:calc(var(--fs)*.7);align-items:center}
   .cols{font-size:.95cqw;letter-spacing:.12em;text-transform:uppercase;color:#7F8FAD;font-weight:700;padding:0 calc(var(--fs)*.6)}
   .cols span:nth-child(n+5){text-align:right}
@@ -75,7 +95,7 @@
   </div>
   <div class="main">
     <div class="left">
-      <div class="sec">Prize leaders</div>
+      <div class="sec" id="psec">Prize leaders</div>
       <div class="pods" id="pods"></div>
       <div class="gmc" id="gmc"></div>
       <div class="sec" id="ssec">Store standings</div>
@@ -84,6 +104,7 @@
     <div class="right" id="right">
       <div class="cols" id="cols"></div>
       <div class="mrows" id="mrows"></div>
+      <div class="fin" id="fin"></div>
     </div>
   </div>
   <div class="foot"><span>Col O: lane total with pull-forward, car-weighted. 8 dayparts every week to place (6 in holiday weeks). GMs aren't prize-eligible.</span><span id="note"></span></div>
@@ -100,13 +121,17 @@ function render(){
   document.getElementById("weeks").innerHTML = `<div class="wk done"><b>Week ${C.WEEKS.length} of ${C.totalWeeks}</b><small>${C.WEEKS.length >= C.totalWeeks ? "Final · " : "Latest · "}${esc(lastW.dates)}</small></div>`;
   const wkTimes = r => multi ? `<span class="wkc">${C.WEEKS.map((w, i) => `<span>${r.times[i] != null ? fmt(r.times[i]) : "—"}</span>`).join("")}</span>` : `<span></span>`;
   const pl = ["1st", "2nd", "3rd"];
+  // Once every week is in, show the final top 3. Prizes: 1st-place manager (non-GM) and the fastest store.
+  const final = W >= C.totalWeeks;
+  document.getElementById("psec").textContent = final ? "🏆 " + (C.period || "") + " final · top 3" : "Prize leaders";
   document.getElementById("ssec").textContent = multi ? "Store standings · " + C.WEEKS.map((w, i) => "Wk " + (i + 1)).join(" · ") : "Store standings";
   const prizeRows = ranked.filter(r => !C.isGM(r.name)), gmTop = ranked.find(r => C.isGM(r.name));
   document.getElementById("gmc").innerHTML = gmTop ? `<span class="k">Fastest GM</span><b>${esc(gmTop.name)}</b><span>#${ranked.indexOf(gmTop) + 1} overall</span><span class="t">${fmt(gmTop.time)}</span>` : "";
   document.getElementById("pods").innerHTML = prizeRows.slice(0, 3).map((r, i) =>
-    `<div class="pod p${i + 1}"><div class="pl">${pl[i]}</div><div><div class="nm">${esc(r.name)}</div><div class="st">${esc(r.store)} · ${r.cars.toLocaleString()} cars</div></div><div class="t">${fmt(r.time)}</div></div>`).join("");
+    `<div class="pod p${i + 1}"><div class="pl">${pl[i]}</div><div><div class="nm">${esc(r.name)}</div><div class="st">${final && i === 0 ? "🏆 Winner · " : ""}${esc(r.store)} · ${r.cars.toLocaleString()} cars</div></div><div class="t">${fmt(r.time)}</div></div>`).join("");
+  if (final) document.getElementById("ssec").textContent = "🏆 Store standings · fastest store wins";
   document.getElementById("stores").innerHTML = stores.map((s, i) =>
-    `<div class="srow ${i === 0 ? "first" : ""}"><span class="n">${i + 1}</span><b>${esc(s.name.replace(/\s*#\d+$/,''))}</b><span class="w">${multi ? C.WEEKS.map((w, k) => s.times[k] != null ? fmt(s.times[k]) : "—").join(" · ") : ""}</span><span class="c">${s.cars.toLocaleString()} cars</span><span class="t">${fmt(s.time)}</span></div>`).join("");
+    `<div class="srow ${i === 0 ? "first" : ""}"><span class="n">${i + 1}</span><span class="nmw"><b>${esc(s.name.replace(/\s*#\d+$/,''))}</b><span class="w">${multi ? C.WEEKS.map((w, k) => s.times[k] != null ? fmt(s.times[k]) : "—").join(" · ") + " · " : ""}${s.cars.toLocaleString()} cars</span></span><span class="t">${fmt(s.time)}</span></div>`).join("");
   // size the manager list so every qualified manager fits
   const N = ranked.length, fs = Math.min(1.7, 40 / N / 1.25), right = document.getElementById("right");
   right.style.setProperty("--fs", fs.toFixed(3) + "cqw");
@@ -120,6 +145,17 @@ function render(){
   document.getElementById("mrows").innerHTML = ranked.map((r, i) =>
     `<div class="mrow ${prizeRows.indexOf(r) > -1 && prizeRows.indexOf(r) < 3 ? "top" : ""}"><span class="n">${i + 1}</span>${moveTxt(r)}<span class="who">${esc(r.name)}${C.isGM(r.name) ? '<span class="gmtag">GM</span>' : ""}</span><span class="st">${esc(r.store.replace("Moncks Corner + Tanger","Moncks + Tanger").replace("Moncks Corner","Moncks").replace("Dorchester → Tanger","Dorch → Tanger"))}</span>${wkTimes(r)}<span class="t">${fmt(r.time)}</span><span class="g">${i && Math.round(r.time) > lead ? "+" + fmt(Math.round(r.time) - lead) : "—"}</span></div>`).join("");
   document.getElementById("note").textContent = out ? `${out} manager${out > 1 ? "s" : ""} not qualified` : "";
+  // Final view: swap the full manager list for the winners only
+  document.querySelector(".tv").classList.toggle("final", final);
+  if (final) {
+    document.getElementById("psec").textContent = "🏆 " + (C.period || "") + " · top 3 fastest managers";
+    const sw = stores[0];
+    document.getElementById("note").textContent = "";
+    document.getElementById("fin").innerHTML =
+      `<div class="sec">🏆 ${esc(C.period || "")} · fastest store &amp; fastest GM</div>` +
+      (sw ? `<div class="fcard"><div class="k">🏆 Fastest store · ${esc(C.period || "")} winner</div><div class="row"><span class="nm">${esc(sw.name.replace(/\s*#\d+$/, ""))}</span><span class="t">${fmt(sw.time)}</span></div><div class="st">${multi ? C.WEEKS.map((w, k) => sw.times[k] != null ? fmt(sw.times[k]) : "—").join(" · ") + " by week · " : ""}${sw.cars.toLocaleString()} cars</div></div>` : "") +
+      (gmTop ? `<div class="fcard gm"><div class="k">Fastest GM</div><div class="row"><span class="nm">${esc(gmTop.name)}</span><span class="t">${fmt(gmTop.time)}</span></div><div class="st">${esc(gmTop.store)} · #${ranked.indexOf(gmTop) + 1} overall · ${gmTop.cars.toLocaleString()} cars · GMs aren't prize-eligible</div></div>` : "");
+  }
 }
 render();
 </script>

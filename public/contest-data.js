@@ -89,7 +89,32 @@ window.CONTEST = {
         ["Singleton E.", "Shelby Ray", 14, 935, 346], ["Hamilton D.", "Shelby Ray", 14, 857, 368],
         ["Greene D.", "Shelby Ray", 12, 605, 368]],
       comp: {"Chisom T.": [35, 57, 88, 76], "Schmidt C.": [41, 59, 100, 83], "Galloway C.": [47, 56, 123, 82], "Nolan J.": [54, 60, 151, 88], "Dunn C.": [48, 58, 143, 84], "Cooper D.": [50, 59, 153, 91], "Martin D.": [54, 59, 190, 91], "Wright Q.": [42, 54, 77, 81], "Thomas C.": [34, 59, 83, 84], "Lashway Z.": [64, 63, 88, 81], "Alvarez J.": [69, 65, 104, 85], "Wall M.": [62, 66, 120, 101], "Hulsey L.": [70, 71, 110, 95], "Simmons A.": [77, 68, 127, 102], "Long R.": [91, 70, 143, 107], "Cobin A.": [99, 79, 136, 103], "Hopper R.": [22, 61, 86, 100], "Witko A.": [22, 60, 76, 101], "Hogan A.": [28, 63, 83, 98], "Parker M.": [26, 61, 81, 105], "Singleton E.": [43, 61, 129, 93], "Hamilton D.": [41, 66, 135, 102], "Greene D.": [46, 66, 133, 102]}
-    }
+    },
+    { label: "Week 4", dates: "Dec 14 – Dec 20",
+  stores: [["Moncks Corner #25901", 370, 2472],["Dorchester #35403", 419, 2165],["Shelby Ray #35402", 379, 1622],["Tanger #55801", 287, 1528],["University #35401", 279, 1891]],
+  // Long R. (3 dayparts, attendance gap) and Wall M. (7) were under the 8-daypart minimum this week
+  managers: [
+    ["Nolan J.","Moncks Corner",8,783,309],["Dunn C.","Moncks Corner",8,824,319],["Galloway C.","Moncks Corner",15,1420,359],["Schmidt C.","Moncks Corner",11,923,365],["Martin D.","Moncks Corner",9,758,375],["Cooper D.","Moncks Corner",10,708,442],["Chisom T.","Moncks Corner",1,114,241],
+    ["Wright Q.","University",8,653,279],["Thomas C.","University",9,638,283],["Alvarez J.","University",11,807,286],["Lashway Z.","University",11,726,288],["Wall M.","University",7,466,289],
+    ["Smith J.","Dorchester",12,839,377],["Long R.","Dorchester",3,253,381],["Simmons A.","Dorchester",11,728,403],["Cobin A.","Dorchester",12,905,421],["Hulsey L.","Dorchester",10,863,428],
+    ["Hopper R.","Tanger",12,676,262],["Parker M.","Tanger",12,657,273],["Hogan A.","Tanger",12,753,300],["Witko A.","Tanger",14,735,304],
+    ["Greene D.","Shelby Ray",10,537,365],["Singleton E.","Shelby Ray",13,879,373],["Hamilton D.","Shelby Ray",15,746,417]],
+  comp: {"Smith J.":[77,72,132,106],"Long R.":[95,77,132,99],"Simmons A.":[82,76,144,106],"Cobin A.":[82,75,131,104],"Hulsey L.":[95,71,132,100],
+    "Hopper R.":[28,60,80,95],"Parker M.":[27,62,76,99],"Hogan A.":[40,61,96,94],"Witko A.":[34,61,88,98],
+    "Greene D.":[50,64,116,102],"Singleton E.":[49,63,139,99],"Hamilton D.":[54,68,156,107],
+    "Cooper D.":[71,66,204,99],"Martin D.":[58,60,196,91],"Schmidt C.":[52,61,164,92],"Galloway C.":[52,58,164,84],"Nolan J.":[63,60,160,83],"Dunn C.":[47,56,134,80],"Chisom T.":[41,49,84,66],
+    "Lashway Z.":[55,65,75,82],"Thomas C.":[45,62,80,82],"Wall M.":[39,61,88,91],"Alvarez J.":[54,65,74,81],"Wright Q.":[70,62,65,75]} },
+    { label: "Week 5", dates: "Dec 21 – Dec 27", min: 6, note: "Christmas week (closed Fri 12/25): 6-daypart minimum",
+  stores: [["Moncks Corner #25901", 354, 1912],["Dorchester #35403", 417, 1610],["Shelby Ray #35402", 365, 1128],["Tanger #55801", 325, 1127],["University #35401", 349, 1395]],
+  // Chisom T., Parker M., Simmons A. (4 dayparts) and Thomas C. (1) were under the 6-daypart minimum; Alvarez J. had no shifts.
+  // Thomas C. has no scorecard time this week (under the split-credit floor); her time is her credited dayparts car-weighted. Moncks step times left out (window time logged 0:00).
+  managers: [
+    ["Chisom T.","Moncks Corner",4,306,252],["Martin D.","Moncks Corner",11,966,323],["Dunn C.","Moncks Corner",10,1056,332],["Galloway C.","Moncks Corner",6,535,333],["Cooper D.","Moncks Corner",7,489,399],["Nolan J.","Moncks Corner",8,809,428],["Schmidt C.","Moncks Corner",11,897,468],
+    ["Lashway Z.","University",8,517,264],["Wall M.","University",11,690,371],["Wright Q.","University",6,496,400],["Thomas C.","University",1,105,278],
+    ["Hulsey L.","Dorchester",6,508,367],["Cobin A.","Dorchester",9,693,419],["Smith J.","Dorchester",11,746,420],["Long R.","Dorchester",9,623,443],["Simmons A.","Dorchester",4,240,468],
+    ["Witko A.","Tanger",13,683,292],["Hogan A.","Tanger",12,698,329],["Hopper R.","Tanger",14,650,344],["Parker M.","Tanger",4,233,399],
+    ["Hamilton D.","Shelby Ray",11,502,335],["Greene D.","Shelby Ray",9,387,343],["Singleton E.","Shelby Ray",11,680,393]],
+  comp: {"Lashway Z.":[29,58,71,88],"Wall M.":[60,70,126,104],"Wright Q.":[101,76,115,97],"Hamilton D.":[34,64,106,104],"Greene D.":[40,67,102,111],"Singleton E.":[63,67,150,99],"Hulsey L.":[62,70,106,101],"Cobin A.":[99,83,115,104],"Smith J.":[80,71,147,104],"Long R.":[68,74,128,103],"Simmons A.":[84,86,151,115],"Witko A.":[27,65,86,106],"Hogan A.":[32,64,115,111],"Hopper R.":[23,64,113,120],"Parker M.":[32,67,119,119]} }
   ],
   // Off the board entirely: Wesner K. (DM), Blake B. (gone from #35403)
   EXCLUDE: ["Wesner K.", "Blake B."],

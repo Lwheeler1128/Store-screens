@@ -154,7 +154,7 @@ function render(){
     if (d === "new") return `<td class="mv" title="Newly qualified this week">New</td>`;
     return d > 0 ? `<td class="mv up" title="Up ${d} since Week 1">▲${d}</td>` : d < 0 ? `<td class="mv dn" title="Down ${-d} since Week 1">▼${-d}</td>` : `<td class="mv">–</td>`; };
   document.getElementById("podium").innerHTML = prizeRows.slice(0,3).map((r,i) => `
-    <div class="pod p${i+1}"><div class="place">${isMgr ? "Prize · " : ""}${placeTxt[i]}</div>
+    <div class="pod p${i+1}"><div class="place">${i === 0 ? "Prize · " : ""}${placeTxt[i]}</div>
       <div class="name">${r.name}</div><div class="time">${fmt(r.time)}</div>
       <div class="meta">${board==="mgr" ? r.store + " · " + (multi ? daysTxt(r) + " dayparts by week" : r.days + " dayparts") : r.cars.toLocaleString() + " cars"}</div></div>`).join("");
   const wkHead = multi ? WEEKS.map((w,i)=>`<th class="r">Wk ${i+1}</th>`).join("") : "";
