@@ -93,9 +93,9 @@
       <div class="sec" style="margin-bottom:0"><span>Prize spots</span></div>
       <div id="spots" style="display:flex;flex-direction:column;gap:.8cqw"></div>
       <div class="last">
-        <div class="lh">🏆 Last contest winners · Oct 26 – Nov 22</div>
-        <div class="lw w1"><span class="amt">$200</span><span><b>Christina F.</b><small>University</small></span><span class="n">40</span></div>
-        <div class="lw w2"><span class="amt">$100</span><span><b>Robert T.</b><small>Dorchester</small></span><span class="n">28</span></div>
+        <div class="lh">🏆 Last contest winners · Nov 23 – Dec 27</div>
+        <div class="lw w1"><span class="amt">$200</span><span><b>Christina F.</b><small>University</small></span><span class="n">15</span></div>
+        <div class="lw w2"><span class="amt">$100</span><span><b>Robert T.</b><small>Dorchester</small></span><span class="n">12</span></div>
       </div>
       <div class="rules">
         <div class="rule"><span class="ic">10</span><span><b>Get at least 10 celebrations</b> to qualify for a prize.</span></div>
@@ -112,10 +112,10 @@
 <script>
 // ===== CONTEST SETTINGS =====
 const CONTEST = {
-  start: "2026-11-23",            // first visit date that counts
-  end:   "2026-12-27",            // last visit date that counts (end of day)
+  start: "2026-12-28",            // first visit date that counts (Period 1, 2027)
+  end:   "2027-01-24",            // last visit date that counts (end of day)
   minToQualify: 10,
-  finalOn: "2026-12-30",          // winners locked in (gives late SMG alerts for Nov 22 visits time to arrive)
+  finalOn: "2027-01-27",          // winners locked in (gives late SMG alerts for the last visits time to arrive)
   prizes: ["$200", "$100"],
   bonus:  ["+ 4 Stingrays hockey tickets", ""],   // extra prize shown under the cash amount at the top (leave "" for none)
   bonusLong: ["Plus 4 Stingrays hockey tickets", ""],   // same extra prize, shown in the prize spots
@@ -123,16 +123,19 @@ const CONTEST = {
   stores: { "25901": "Moncks Corner", "35401": "University", "35402": "Shelby", "35403": "Dorchester", "55801": "Tanger" },
   // Nicknames guests use -> first name on the schedule
   aliases: { "ann": "annie", "belle": "ellabelle", "quiana": "qiana", "kaesha": "kaiesha", "jaylyn": "jaelyn",
-             "steve": "steven", "jullian": "julian", "kenzie": "makenzie" },
-  // Nicknames that belong to a specific person on the schedule ("store:nickname": "Full Name")
+             "steve": "steven", "jullian": "julian", "kenzie": "makenzie", "anni": "annie",
+             "kyonn": "kyonna", "jarlyn": "jaelyn", "devaun": "davaun", "will": "william" },
+  // Nicknames that belong to a specific person on the schedule ("store:nickname": "Full Name"); the person can be on another store's schedule
   nicknames: { "35403:steven": "Robert Turner", "35403:steve": "Robert Turner", "35403:breanjonal": "Brittany Bonneau",
                "35403:jay": "Jaelyn Smith",
+               "35402:ken": "Kenneth Odom", "35402:nae": "Monica Fuller", "35402:nana": "Monica Fuller",
+               "25901:mckenzie": "Sandra Gunnells", "25901:makenzie": "Sandra Gunnells",
                "35401:christiana": "Christina Forrest", "35401:kristina": "Christina Forrest", "35401:zachery": "Zachary Lashway" },
   // These titles stay on the board but can't win a prize or take a place
   notEligible: ["GM", "Asst. Manager", "Shift Leader"],
   // From the weekly labor schedules (week of Oct 19 / Oct 26). "Full Name|Title". Update when staff changes.
   roster: {
-    "25901": ["Judith Price|Cashier", "Amanda Wilson|Cashier", "Carlos Reyes|Cashier", "Cheyenne Tipton|Cashier", "Dani Jenkins|Cashier", "Dayami Mendez|Cashier", "Evan Young|Cashier", "Ezra Aiken|Cashier", "Jada Mitchell|Cashier", "Jonah Bridges|Cashier", "Kelsi Hiles|Cashier", "Morgan Mack|Cashier", "Nyla Gillians|Cashier", "Rain Purdy|Cashier", "Sandra Gunnells|Cashier", "Shannon Wells|Cashier", "Syna Durham|Cashier", "Careem Smalls|Cook", "Chrisean Dennis|Cook", "Christopher Campbell|Cook", "Denzel Martin|Cook", "Gracelyn Floyd|Cook", "Jamaya Gadsden|Cook", "James Allen|Cook", "King Dargan|Cook", "Malik Croker|Cook", "Miguel Sanders|Cook", "Quheem Lassiter|Cook", "Quintin Washington|Cook", "Rihanna Holmes|Cook", "Schuyler Williamson|Cook", "Scott Coppa|Cook", "Terry Williams|Cook", "Tyler Smith|Cook", "Malayna Miller|Cook", "Caleb Schmidt|Asst. Manager", "Duane Cooper|Asst. Manager", "Cedric Galloway|GM", "Cass Dunn|Shift Leader", "Jordan Nolan|Shift Leader", "Trayvon Chisom|Shift Leader"],
+    "25901": ["Destiny Williams|Cashier", "Judith Price|Cashier", "Amanda Wilson|Cashier", "Carlos Reyes|Cashier", "Cheyenne Tipton|Cashier", "Dani Jenkins|Cashier", "Dayami Mendez|Cashier", "Evan Young|Cashier", "Ezra Aiken|Cashier", "Jada Mitchell|Cashier", "Jonah Bridges|Cashier", "Kelsi Hiles|Cashier", "Morgan Mack|Cashier", "Nyla Gillians|Cashier", "Rain Purdy|Cashier", "Sandra Gunnells|Cashier", "Shannon Wells|Cashier", "Syna Durham|Cashier", "Careem Smalls|Cook", "Chrisean Dennis|Cook", "Christopher Campbell|Cook", "Denzel Martin|Cook", "Gracelyn Floyd|Cook", "Jamaya Gadsden|Cook", "James Allen|Cook", "King Dargan|Cook", "Malik Croker|Cook", "Miguel Sanders|Cook", "Quheem Lassiter|Cook", "Quintin Washington|Cook", "Rihanna Holmes|Cook", "Schuyler Williamson|Cook", "Scott Coppa|Cook", "Terry Williams|Cook", "Tyler Smith|Cook", "Malayna Miller|Cook", "Caleb Schmidt|Asst. Manager", "Duane Cooper|Asst. Manager", "Cedric Galloway|GM", "Cass Dunn|Shift Leader", "Jordan Nolan|Shift Leader", "Trayvon Chisom|Shift Leader"],
     "35403": ["Ameai Brown|Cashier", "Brittany Bonneau|Cashier", "Dan'a Brown|Cashier", "Faith Parson|Cashier", "Ijalayah Scott|Cashier", "Kayla Jackson|Cashier", "Kherian Jackson|Cashier", "Makenzie Johnson|Cashier", "Quinten Wingate|Cashier", "Robert Turner|Cashier", "Torrey Young|Cashier", "Tyler Nelson|Cashier", "Paris Smalls|Cashier", "Carlos Prioleau|Cook", "Cerek Slempa|Cook", "D'Marion White|Cook", "Dante Allen|Cook", "Evan Colonna|Cook", "Evan Young|Cook", "Isaiah Sanders|Cook", "Khaedan Washington|Cook", "Luke Pinkard|Cook", "Michael Stallings|Cook", "Ahmere Lewis|Crew Leader", "Annie Washington|Crew Leader", "Kyonna Thompson|Crew Leader", "Jaelyn Smith|Asst. Manager", "Robert Long|GM", "Alliah Cobin|Shift Leader", "Amber Simmons|Shift Leader", "Landon Hulsey|Shift Leader"],
     "35401": ["Alyzaee Jones|Cashier", "Carrin Dawson|Cashier", "Christina Forrest|Cashier", "Danna Garcia Matthews|Cashier", "Heavyn Kelly|Cashier", "Jayla Moore|Cashier", "Kaiesha Alston|Cashier", "Liam Mayle|Cashier", "Natalia Velasquez Diaz|Cashier", "Noah Hill|Cashier", "Palmer Wingate|Cashier", "TT Givens|Cashier", "Trinity Scott|Cashier", "Andrew Tanner|Cook", "Dwayne Frasier|Cook", "Eugene Campbell|Cook", "Jeremiah Harrison|Cook", "Johntrey Simmons|Cook", "Keon Green|Cook", "Rashawn Ancrum-Brown|Cook", "Rashawn Duncan|Cook", "Trevan Bergeron|Cook", "Tyrik Brown|Cook", "Yan Tolentino|Cook", "Walter Leest|Crew Trainer", "Caylee Thomas|Asst. Manager", "Micheal Wall|Asst. Manager", "Zachary Lashway|GM", "Davion Heyward|Shift Leader", "Julian Alvarez|Shift Leader", "Qiana Wright|Shift Leader"],
     "35402": ["Braelyn Collins|Cashier", "Gia Monie Lesston|Cashier", "Kayden Gadsen|Cashier", "Kenneth Odom|Cashier", "Monica Fuller|Cashier", "Samia Walker|Cashier", "Zyairra Washington|Cashier", "Janee Washinton|Cashier", "Ameera Rouse Clark|Cook", "George Axson|Cook", "Hakeem Muhammad|Cook", "Jalon Murray|Cook", "Jnasia Wiggins|Cook", "Jude Washington|Cook", "Shqell Douglas|Cook", "Tamarion Green|Cook", "Makeva Aska|Crew Trainer", "Diamond Greene|Asst. Manager", "Ellabelle Singleton|GM", "Davaun Hamilton|Shift Leader"],
@@ -154,12 +157,12 @@ const norm = x => String(x || "").toLowerCase().replace(/[’'`.]/g, "");
 const ROSTER = {};
 Object.entries(CONTEST.roster).forEach(([st, list]) => ROSTER[st] = list.map(e => {
   const [full, title] = e.split("|"), w = full.split(/\s+/);
-  return { full, title, first: norm(w[0]), init: (w[1] || "").charAt(0).toUpperCase(), eligible: !CONTEST.notEligible.includes(title) };
+  return { store: st, full, title, first: norm(w[0]), init: (w[1] || "").charAt(0).toUpperCase(), eligible: !CONTEST.notEligible.includes(title) };
 }));
 // Match a name from an alert to someone on that store's schedule (first name, plus last initial when the guest gave one)
 function match(store, first, init) {
   const nick = CONTEST.nicknames[store + ":" + first];
-  if (nick) { const p = (ROSTER[store] || []).find(x => x.full === nick); if (p) return p; }
+  if (nick) { const p = (ROSTER[store] || []).find(x => x.full === nick) || Object.values(ROSTER).flat().find(x => x.full === nick); if (p) return p; }
   let c = (ROSTER[store] || []).filter(p => p.first === first);
   if (init && c.length > 1) { const n = c.filter(p => p.init === init); if (n.length) c = n; }
   return c.length === 1 ? c[0] : null;
@@ -185,9 +188,9 @@ function tally(alerts) {
   const m = new Map();
   raw.forEach(r => {
     let k;
-    if (r.who) k = "R:" + r.store + ":" + r.who.full;
+    if (r.who) k = "R:" + r.who.store + ":" + r.who.full;   // counted under their home store, even when the alert came from another store
     else { const base = r.store + ":" + r.first; k = inits[base].size > 1 ? base + ":" + (r.init || "?") : base; }
-    const p = m.get(k) || { store: r.store, who: r.who, count: 0, spell: {}, inits: {}, last: "" };
+    const p = m.get(k) || { store: r.who ? r.who.store : r.store, who: r.who, count: 0, spell: {}, inits: {}, last: "" };
     p.count++; p.spell[r.spelled] = (p.spell[r.spelled] || 0) + 1; if (r.init) p.inits[r.init] = (p.inits[r.init] || 0) + 1;
     if (r.date > p.last) p.last = r.date;
     m.set(k, p);
